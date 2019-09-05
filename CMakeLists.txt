@@ -63,14 +63,8 @@ if(NOT IS_SUBPROJECT)
   message(STATUS "-------- BUILD-TYPE: ${CMAKE_BUILD_TYPE} --------")
 endif()
 
-# Python Support
-option(PythonSupport "Build with Python support" ON)
-
 # Documentation
 option(Build_Documentation "Build documentation" OFF)
-if(NOT IS_SUBPROJECT AND (Build_Documentation AND NOT PythonSupport))
-  message(FATAL_ERROR "Build_Documentation=ON requires PythonSupport to be enabled")
-endif()
 
 # Testing
 option(Build_Tests "Build tests" ON)
@@ -149,8 +143,6 @@ include(GNUInstallDirs)
 
 # #############
 # Build Project
-# Python detection is handled by the c2py dependency (resolved first in deps/), which
-# exposes Python_EXECUTABLE, PYTHON_LIB_DEST_ROOT and PYTHON_MODULE_EXT for the stack.
 
 # Find / Build dependencies
 add_subdirectory(deps)
@@ -161,11 +153,6 @@ add_subdirectory(c++/${PROJECT_NAME})
 # Tests
 if(Build_Tests)
   add_subdirectory(test)
-endif()
-
-# Python
-if(PythonSupport)
-  add_subdirectory(python/${PROJECT_NAME})
 endif()
 
 # Docs
