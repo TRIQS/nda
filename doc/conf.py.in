@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 #
-# TRIQS documentation build configuration file
+# documentation build configuration file
 
 import sys
 sys.path.insert(0, "@CMAKE_CURRENT_SOURCE_DIR@/sphinxext")
@@ -73,9 +73,6 @@ html_style = 'css/custom.css'
 # over older versions in search results.
 html_baseurl = 'https://triqs.github.io/@PROJECT_NAME@/latest/'
 
-html_favicon = '@CMAKE_CURRENT_SOURCE_DIR@/_static/triqs_logo/triqs_favicon.ico'
-#html_logo = '@CMAKE_CURRENT_SOURCE_DIR@/logos/logo.png'
-
 # options for the the rtd theme
 html_theme_options = {
     'logo_only': False,
@@ -117,7 +114,7 @@ plot_include_source = True
 plot_html_show_source_link = False
 plot_html_show_formats = False
 
-intersphinx_mapping = {'python': ('https://docs.python.org/3.11', None), 'triqslibs': ('https://triqs.github.io/triqs/latest', None)}
+intersphinx_mapping = {'python': ('https://docs.python.org/3.11', None)}
 
 # configure numpydoc if enabled
 numpydoc_attributes_as_param_list = False

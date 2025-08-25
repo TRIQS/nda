@@ -11,10 +11,6 @@ source:
 build:
   number: 0
   skip: true  # [win]
-  # Boost is header-only here; libboost-devel provides BoostConfig.cmake for
-  # find_package(Boost) under CMP0167, but its compiled-lib run_export is not needed.
-  ignore_run_exports:
-    - libboost
 
 requirements:
   build:
@@ -28,8 +24,6 @@ requirements:
     - {{ stdlib("c") }}
     - {{ mpi }}                              # [mpi == 'openmpi' and build_platform != target_platform]
   host:
-    - triqs {{ '.'.join(version.split('.')[:2]) }}
-    - libboost-devel
     - hdf5
     - {{ mpi }}
     - libblas
@@ -50,8 +44,8 @@ test:
 
 about:
   home: https://triqs.github.io/app4triqs
-  license: GPL-3.0-or-later
-  license_family: GPL
+  license: Apache-2.0
+  license_family: Apache
   license_file: LICENSE.txt
   summary: 'An application based on the TRIQS library'
 
