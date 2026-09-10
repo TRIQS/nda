@@ -2,6 +2,7 @@
 #include <array>
 #include <iostream>
 #include <utility>
+#include <vector>
 
 int main() {
   // create a full view on an array
@@ -127,4 +128,37 @@ int main() {
   // flatten the array using reshape
   auto D_flat = nda::reshape(D, D.size());
   std::cout << "D_flat = " << D_flat << std::endl;
+
+  // select the rows 3, 0 and 4 with an index container
+  auto E = nda::array<int, 2>(5, 4);
+  for (int i = 0; auto &x : E) x = i++;
+  std::vector<long> rows    = {3, 0, 4};
+  nda::array<int, 2> E_rows = E(rows, nda::range::all);
+  std::cout << "E = " << E << std::endl;
+  std::cout << "E_rows = " << E_rows << std::endl;
+
+  // index both dimensions: E_rc(i, j) = E(rows[i], cols[j])
+  std::vector<long> cols  = {1, 3};
+  nda::array<int, 2> E_rc = E(rows, cols);
+  std::cout << "E_rc = " << E_rc << std::endl;
+
+  // assign to the selected elements
+  E(rows, cols) = -1;
+  std::cout << "E = " << E << std::endl;
+
+  // slice the lazy expression: a single index on the indexed dimension is looked up in the container
+  auto E_x  = E(rows, nda::range::all);
+  auto E_x1 = E_x(1, nda::range::all);
+  std::cout << "E_x1 = " << E_x1 << std::endl;
+  nda::array<int, 1> E_x2 = E_x(nda::range::all, 2);
+  std::cout << "E_x2 = " << E_x2 << std::endl;
+
+  // index a temporary array: the expression takes over its memory
+  auto E_tmp = nda::array<int, 2>(E)(rows, cols);
+  std::cout << "E_tmp = " << E_tmp << std::endl;
+
+  // the right hand side is evaluated first, so an array can be permuted in place
+  std::vector<long> perm = {4, 3, 2, 1, 0};
+  E                      = E(perm, nda::range::all);
+  std::cout << "E = " << E << std::endl;
 }

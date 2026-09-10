@@ -7,7 +7,7 @@
 | @ref ex1 | A short introduction to **nda** |
 | @ref ex2 | Different ways to construct and get started with arrays |
 | @ref ex3 | Different ways to initialize already constructed arrays |
-| @ref ex4 | How to take views and slices of arrays |
+| @ref ex4 | How to take views and slices of arrays and how to index them with containers of indices |
 | @ref ex5 | How to write/read arrays and views to/from HDF5 files |
 | @ref ex6 | How to broadcast, gather, scatter and reduce arrays and views |
 | @ref ex7 | How to use symmetries with **nda** arrays |

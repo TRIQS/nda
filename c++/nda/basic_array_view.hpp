@@ -15,6 +15,7 @@
 #include "./concepts.hpp"
 #include "./declarations.hpp"
 #include "./device.hpp"
+#include "./expr_indexed.hpp"
 #include "./iterators.hpp"
 #include "./layout/for_each.hpp"
 #include "./layout/idx_map.hpp"
@@ -288,7 +289,8 @@ namespace nda {
      * @brief Assignment operator makes a deep copy of the contents of an nda::ArrayOfRank object.
      *
      * @details The dimension of the right hand side must be large enough or the behaviour is undefined. If
-     * `NDA_ENFORCE_BOUNDCHECK` is defined, bounds checking is enabled.
+     * `NDA_ENFORCE_BOUNDCHECK` is defined, bounds checking is enabled. An nda::expr_indexed that reads from this view is
+     * evaluated into a temporary array first.
      *
      * @tparam RHS nda::ArrayOfRank type with the same rank as the view.
      * @param rhs Right hand side of the assignment operation.
@@ -296,6 +298,13 @@ namespace nda {
     template <ArrayOfRank<Rank> RHS>
     basic_array_view &operator=(RHS const &rhs) noexcept {
       static_assert(!is_const, "Cannot assign to an nda::basic_array_view with const value_type");
+      if constexpr (is_expr_indexed_v<RHS>) {
+        // the expression reads from this view: evaluate it before any element is overwritten
+        if (rhs.overlaps(*this)) {
+          assign_from_ndarray(make_regular(rhs));
+          return *this;
+        }
+      }
       assign_from_ndarray(rhs);
       return *this;
     }

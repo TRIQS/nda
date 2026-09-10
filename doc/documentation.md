@@ -18,6 +18,7 @@ Flexibility is achieved by
 * memory handles that can manage memory on the heap, the stack and on other devices like GPUs,
 * the possibility to specify sizes and shapes at compile-time, at runtime or both,
 * simulating Python's `:` and `...` syntax for easy access to slices of an array/view,
+* NumPy-style advanced indexing of arrays/views with containers of indices,
 * and more.
 
 The following provides a detailed reference documentation grouped into logical units.

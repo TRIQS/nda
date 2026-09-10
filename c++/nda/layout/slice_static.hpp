@@ -87,23 +87,67 @@ namespace nda::slice_static {
       return (r == 0 ? 128 : r - 1);
     }
 
-    // Get the position of an nda::ellipsis object in a given parameter pack (returns 128 if there is no nda::ellipsis).
-    template <typename... Args>
-    constexpr int ellipsis_position() {
-      return detail::ellipsis_position_impl<Args...>(std::make_index_sequence<sizeof...(Args)>{});
-    }
+  } // namespace detail
 
-    // Map the original dimension n to the argument index q after ellipsis expansion.
-    constexpr int q_of_n(int n, int e_pos, int e_len) {
-      // n appears before the ellipsis or no ellipsis is present
-      if (n < e_pos) return n;
+  /**
+   * @brief Get the position of an nda::ellipsis object in a given parameter pack.
+   *
+   * @tparam Args Argument types.
+   * @return Position of the nda::ellipsis in the pack or 128 if there is none.
+   */
+  template <typename... Args>
+  constexpr int ellipsis_position() {
+    return detail::ellipsis_position_impl<Args...>(std::make_index_sequence<sizeof...(Args)>{});
+  }
 
-      // n is covered by the ellipsis
-      if (n < (e_pos + e_len)) return e_pos;
+  /**
+   * @brief Map a dimension of the original nda::idx_map to the argument that applies to it.
+   *
+   * @details Dimensions covered by the nda::ellipsis are mapped to the position of the ellipsis.
+   *
+   * @param n Dimension of the original nda::idx_map.
+   * @param e_pos Position of the nda::ellipsis in the argument list (128 if there is none).
+   * @param e_len Number of dimensions covered by the nda::ellipsis.
+   * @return Index of the argument after ellipsis expansion.
+   */
+  constexpr int q_of_n(int n, int e_pos, int e_len) {
+    // n appears before the ellipsis or no ellipsis is present
+    if (n < e_pos) return n;
 
-      // n appears after the ellipsis
-      return n - (e_len - 1);
-    }
+    // n is covered by the ellipsis
+    if (n < (e_pos + e_len)) return e_pos;
+
+    // n appears after the ellipsis
+    return n - (e_len - 1);
+  }
+
+  /**
+   * @brief Resolve an nda::range argument against the length of a dimension.
+   *
+   * @details A last element of -1 together with a positive step stands for the end of the dimension.
+   *
+   * @param rg nda::range argument for the dimension.
+   * @param original_len Length of the dimension in the original nda::idx_map.
+   * @return nda::range with an explicit last element.
+   */
+  FORCEINLINE range resolve_range(range const &rg, long original_len) {
+    auto last = (rg.last() == -1 and rg.step() > 0) ? original_len : rg.last();
+    return range(rg.first(), last, rg.step());
+  }
+
+  /**
+   * @brief Get the length of a slice along a single dimension.
+   *
+   * @param rg nda::range argument for the dimension.
+   * @param original_len Length of the dimension in the original nda::idx_map.
+   * @return Number of elements selected by the range.
+   */
+  FORCEINLINE long get_length(range const &rg, long original_len) { return resolve_range(rg, original_len).size(); }
+
+  /// Overload of nda::slice_static::get_length for `nda::range::all_t` (and nda::ellipsis) arguments.
+  FORCEINLINE long get_length(range::all_t, long original_len) { return original_len; }
+
+  namespace detail {
 
     // Determine how the dimensions of the sliced index map are mapped to the dimensions of the original index map.
     template <int N, int P, size_t Q>
@@ -195,16 +239,6 @@ namespace nda::slice_static {
     // Get the contribution to the flat index of the first element of the slice from a single dimension if the argument
     // is a range::all_t or covered by an nda::ellipsis.
     FORCEINLINE long get_offset(range::all_t, long) { return 0; }
-
-    // Get the length of the slice for a single dimension if the argument is a range.
-    FORCEINLINE long get_length(range const &rg, long original_len) {
-      auto last = (rg.last() == -1 and rg.step() > 0) ? original_len : rg.last();
-      return range(rg.first(), last, rg.step()).size();
-    }
-
-    // Get the length of the slice for a single dimension if the argument is a range::all_t or covered by an
-    // nda::ellipsis.
-    FORCEINLINE long get_length(range::all_t, long original_len) { return original_len; }
 
     // Get the stride of the slice for a single dimension if the argument is a range.
     FORCEINLINE long get_stride(range const &rg, long original_str) { return original_str * rg.step(); }
