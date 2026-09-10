@@ -172,7 +172,7 @@ namespace nda {
      * returned. Otherwise the result of the binary operation is returned.
      */
     template <typename... Args>
-      requires(not scalar_on_diagonal or (detail::IndexInteger<Args> and ...))
+      requires(not scalar_on_diagonal or (IndexType<Args> and ...))
     auto operator()(Args const &...args) const {
       // addition
       if constexpr (OP == '+') {
