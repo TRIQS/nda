@@ -134,6 +134,9 @@ namespace nda {
 
   template <char OP, ArrayOrScalar L, ArrayOrScalar R>
   struct expr;
+
+  template <typename A, auto IndexedDims>
+  struct expr_indexed;
   /// @endcond
 
   /**
@@ -163,6 +166,22 @@ namespace nda {
   template <char OP, ArrayOrScalar L, ArrayOrScalar R>
   std::ostream &operator<<(std::ostream &sout, expr<OP, L, R> const &ex) {
     return sout << "(" << ex.l << " " << OP << " " << ex.r << ")";
+  }
+
+  /**
+   * @brief Write an nda::expr_indexed to a `std::ostream`.
+   *
+   * @details The expression is evaluated into a regular array first.
+   *
+   * @tparam A Array type of the nda::expr_indexed.
+   * @tparam IndexedDims Indexed dimensions of the nda::expr_indexed.
+   * @param sout `std::ostream` object.
+   * @param ex nda::expr_indexed object.
+   * @return Reference to `std::ostream` object.
+   */
+  template <typename A, auto IndexedDims>
+  std::ostream &operator<<(std::ostream &sout, expr_indexed<A, IndexedDims> const &ex) {
+    return sout << make_regular(ex);
   }
 
   /**

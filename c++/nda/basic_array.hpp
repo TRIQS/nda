@@ -500,13 +500,18 @@ namespace nda {
      * @brief Assignment operator makes a deep copy of an nda::ArrayOfRank object.
      *
      * @details The array is first resized to the shape of the right hand side and the elements are copied. This might
-     * invalidate all references/views to the existing storage.
+     * invalidate all references/views to the existing storage. An nda::expr_indexed that reads from this array is
+     * evaluated into a temporary array first.
      *
      * @tparam RHS nda::ArrayOfRank type.
      * @param rhs Right hand side of the assignment operation.
      */
     template <ArrayOfRank<Rank> RHS>
     basic_array &operator=(RHS const &rhs) {
+      if constexpr (is_expr_indexed_v<RHS>) {
+        // the expression reads from this array: evaluate it before the storage is resized or overwritten
+        if (rhs.overlaps(*this)) return *this = basic_array(rhs);
+      }
       resize(rhs.shape());
       assign_from_ndarray(rhs);
       return *this;
