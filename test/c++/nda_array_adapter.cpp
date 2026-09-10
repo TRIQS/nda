@@ -10,6 +10,7 @@
 
 #include <array>
 #include <iostream>
+#include <type_traits>
 #include <utility>
 
 // Dummy type for constructing a bar object.
@@ -40,6 +41,31 @@ TEST(NDA, ArrayAdapterBasics) {
 
   // output the adapter
   std::cout << adapter << std::endl;
+}
+
+enum unscoped_enum { e0, e1 };
+
+TEST(NDA, ArrayAdapterRejectsNonIndexArguments) {
+  auto adapter    = nda::array_adapter{std::array{2, 2}, [](long i, long j) { return i + 2 * j; }};
+  using adapter_t = decltype(adapter);
+
+  static_assert(std::is_invocable_v<adapter_t const &, int, long>);
+  static_assert(std::is_invocable_v<adapter_t const &, unsigned, short>);
+
+  static_assert(not std::is_invocable_v<adapter_t const &, unscoped_enum, long>);
+  static_assert(not std::is_invocable_v<adapter_t const &, long, unscoped_enum>);
+  static_assert(not std::is_invocable_v<adapter_t const &, bool, long>);
+  static_assert(not std::is_invocable_v<adapter_t const &, char, long>);
+  static_assert(not std::is_invocable_v<adapter_t const &, long, double>);
+}
+
+TEST(NDA, ArrayAdapterConvertsArgumentsToLong) {
+  auto adapter = nda::array_adapter{std::array{2, 2}, [](auto i, auto j) {
+                                      static_assert(std::is_same_v<decltype(i), long> and std::is_same_v<decltype(j), long>);
+                                      return i + 2 * j;
+                                    }};
+  EXPECT_EQ(adapter(1, 1), 3);
+  EXPECT_EQ(adapter(1u, static_cast<short>(0)), 1);
 }
 
 TEST(NDA, ArrayAdapterMoveElements) {
