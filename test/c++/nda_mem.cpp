@@ -463,3 +463,76 @@ TEST(NDA, MemoryHandleShared) {
   s = s2;
   EXPECT_EQ(s.refcount(), 3);
 }
+
+TEST(NDA, MemoryHandleSharedOffset) {
+  mem::handle_heap<int> h{10};
+  mem::handle_shared<int> s{h};
+
+  // the offset constructor shares the ownership and shifts the data pointer
+  mem::handle_shared<int> s2{s, 3};
+  EXPECT_EQ(s2.data(), s.data() + 3);
+  EXPECT_EQ(s2.size(), 7);
+  EXPECT_EQ(s2.refcount(), 3);
+  EXPECT_EQ(s.refcount(), 3);
+}
+
+TEST(NDA, MemoryHandleSharedConstConversion) {
+  mem::handle_heap<int> h{10};
+  mem::handle_shared<int> s{h};
+
+  mem::handle_shared<int const> cs{h};
+  EXPECT_EQ(cs.data(), h.data());
+  EXPECT_EQ(cs.size(), 10);
+  EXPECT_EQ(cs.refcount(), 3);
+
+  mem::handle_shared<int const> cs2{s, 5};
+  EXPECT_EQ(cs2.data(), s.data() + 5);
+  EXPECT_EQ(cs2.size(), 5);
+  EXPECT_EQ(cs2.refcount(), 4);
+  static_assert(not std::is_constructible_v<mem::handle_shared<int>, mem::handle_shared<int const> const &>);
+}
+
+TEST(NDA, MemoryHandleSharedEmptyTrailingSlice) {
+  mem::handle_heap<int> h{10};
+  mem::handle_shared<int> s{h};
+
+  mem::handle_shared<int> s2{s, 10};
+  EXPECT_EQ(s2.size(), 0);
+  EXPECT_FALSE(s2.is_null());
+  EXPECT_EQ(s2.refcount(), 3);
+}
+
+TEST(NDA, MemoryHandleSharedOffsetBeyondEnd) {
+  mem::handle_heap<int> h{10};
+  mem::handle_shared<int> s{h};
+
+  mem::handle_shared<int> s2{s, 12};
+  EXPECT_EQ(s2.size(), 0);
+  EXPECT_FALSE(s2.is_null());
+  EXPECT_EQ(s2.refcount(), 3);
+}
+
+TEST(NDA, MemoryHandleSharedLifetime) {
+  // the memory block outlives the heap handle as long as a shared handle refers to it
+  mem::handle_shared<int> keep;
+  {
+    mem::handle_heap<int> h{10};
+    for (int i = 0; i < 10; ++i) h[i] = i * 42;
+    mem::handle_shared<int> s{h};
+    keep = mem::handle_shared<int>{s, 1};
+    EXPECT_EQ(keep.refcount(), 3);
+  }
+  EXPECT_EQ(keep.refcount(), 1);
+  EXPECT_EQ(keep.size(), 9);
+  EXPECT_EQ(keep[0], 42);
+  EXPECT_EQ(keep[8], 9 * 42);
+}
+
+TEST(NDA, MemoryHandleIsShareable) {
+  static_assert(mem::is_shareable_v<mem::handle_heap<int>>);
+  static_assert(mem::is_shareable_v<mem::handle_heap<int, mem::mallocator<>>>);
+  static_assert(mem::is_shareable_v<mem::handle_shared<int>>);
+  static_assert(not mem::is_shareable_v<mem::handle_stack<int, 10>>);
+  static_assert(not mem::is_shareable_v<mem::handle_sso<int, 10>>);
+  static_assert(not mem::is_shareable_v<mem::handle_borrowed<int>>);
+}
