@@ -588,7 +588,8 @@ temporary array is indexed, the expression takes over its memory instead. For ar
 the storage is shared between the temporary and the expression (see nda::shared), and views with this shared ownership
 can be sliced and copied like any other view. Only for arrays with stack or SSO storage, the sliced data is copied into
 the expression. Such an expression cannot be sliced while it is a temporary, since the result would refer to the
-temporary: store it in a variable first.
+temporary: store it in a variable first. A temporary expression over shared storage can be sliced, but single elements
+are returned by value instead of by reference.
 
 ```cpp
 // index a temporary array: the expression takes over its memory
@@ -605,8 +606,8 @@ E_tmp =
  [-1,-1]]
 ```
 
-If the right hand side reads from the elements it is assigned to, it is evaluated into a temporary array first. An array
-can therefore be permuted in place:
+If an array, a view or an nda::expr_indexed on the right hand side shares memory with the assigned elements, it is
+evaluated into a temporary array first. An array can therefore be permuted in place:
 
 ```cpp
 // the right hand side is evaluated first, so an array can be permuted in place
@@ -625,6 +626,9 @@ E =
  [4,5,6,7]
  [0,-1,2,-1]]
 ```
+
+Other lazy expressions are not checked for aliasing: `E = 2 * E(perm, nda::range::all)` reads elements that have already
+been overwritten. Evaluate such a right hand side explicitly, e.g. with nda::make_regular.
 
 @section ex4_full Full source
 

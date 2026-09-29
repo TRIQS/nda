@@ -980,6 +980,28 @@ TEST(ExprIndexed, RvalueViewExpressionCanBeSliced) {
   EXPECT_EQ_ARRAY(row, (nda::array<double, 1>{30, 31, 32, 33}));
 }
 
+TEST(ExprIndexed, RvalueExpressionElementAccess) {
+  auto arr               = make_arr2();
+  std::vector<long> rows = {1, 3};
+
+  // over a borrowed view an element of a temporary expression is a reference into the array
+  static_assert(std::is_same_v<decltype(arr(rows, nda::range::all)(0, 2)), double &>);
+  arr(rows, nda::range::all)(0, 2) = -1.0;
+  EXPECT_EQ(arr(1, 2), -1.0);
+
+  // over a shared view it is returned by value, since a reference would refer to the temporary
+  static_assert(std::is_same_v<decltype(make_arr2()(rows, nda::range::all)(0, 2)), double>);
+  EXPECT_EQ(make_arr2()(rows, nda::range::all)(0, 2), 12.0);
+  static_assert(std::is_same_v<decltype(make_arr1()(rows)[1]), double>);
+  EXPECT_EQ(make_arr1()(rows)[1], 3.0);
+
+  // stored in a variable, the expression outlives the reference
+  auto e = make_arr2()(rows, nda::range::all);
+  static_assert(std::is_same_v<decltype(e(0, 2)), double &>);
+  e(0, 2) = -2.0;
+  EXPECT_EQ(e(0, 2), -2.0);
+}
+
 TEST(ExprIndexed, RvalueStackArrayCopies) {
   auto make_stack = []() {
     nda::stack_array<double, 5, 4> arr;
@@ -1291,4 +1313,16 @@ TEST(ExprIndexed, AssignOverlappingView) {
   nda::array<double, 1> a       = {0, 1, 2, 3, 4};
   a(std::vector<long>{1, 2, 3}) = a(nda::range(0, 3));
   EXPECT_ARRAY_EQ(a, (nda::array<double, 1>{0, 0, 1, 2, 4}));
+}
+
+TEST(ExprIndexed, AssignOverlappingArray) {
+  nda::array<double, 1> v          = {1, 2, 3, 4};
+  v(std::vector<long>{3, 2, 1, 0}) = v;
+  EXPECT_ARRAY_EQ(v, (nda::array<double, 1>{4, 3, 2, 1}));
+
+  auto m                   = make_arr2();
+  auto ref                 = make_arr2();
+  std::vector<long> perm   = {4, 3, 2, 1, 0};
+  m(perm, nda::range::all) = m;
+  for (long i = 0; i < 5; ++i) EXPECT_EQ_ARRAY(m(perm[i], nda::range::all), ref(i, nda::range::all));
 }
