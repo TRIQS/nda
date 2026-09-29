@@ -17,6 +17,7 @@
 #include "./layout/range.hpp"
 #include "./layout/slice_static.hpp"
 #include "./mem/address_space.hpp"
+#include "./mem/policies.hpp"
 #include "./stdutil/array.hpp"
 #include "./traits.hpp"
 
@@ -117,6 +118,10 @@ namespace nda {
       return lt(x0, y1) and lt(y0, x1);
     }
 
+    // Does a view type keep its data alive, i.e. does it have the nda::shared owning policy?
+    template <typename A>
+    constexpr bool is_shared_view = requires { requires std::same_as<typename A::owning_policy_t, shared>; };
+
   } // namespace detail
 
   /**
@@ -143,9 +148,11 @@ namespace nda {
    *   of the sliced array.
    * - One index list (`std::vector<long>`) per indexed dimension, copied from the index containers
    *
-   * A right hand side that reads from the elements it is assigned to, e.g. `A = A(perm)` or `A(idx1) = A(idx2)`, is
-   * evaluated into a temporary array first. A temporary expression that owns a copy of the data cannot be sliced, since
-   * the result would refer to the temporary.
+   * An array, a view or an nda::expr_indexed on the right hand side of an assignment that shares memory with the
+   * assigned elements, e.g. `A = A(perm)` or `A(idx1) = A(idx2)`, is evaluated into a temporary array first. Other lazy
+   * expressions are not checked for aliasing. A temporary expression that owns a copy of the data cannot be sliced and a
+   * temporary expression over a view with shared ownership returns elements by value, since a reference would refer to
+   * the temporary.
    *
    * Example usage:
    * @code{.cpp}
@@ -301,8 +308,9 @@ namespace nda {
       });
     }
 
-    // Element access and slicing implementation, see operator() for the semantics.
-    template <typename Self, typename... Args>
+    // Element access and slicing implementation, see operator() for the semantics. With CopyElement, an element is
+    // returned by value instead of by reference.
+    template <bool CopyElement = false, typename Self, typename... Args>
     [[nodiscard]] static decltype(auto) slice_impl(Self &self, Args const &...args) {
       auto args_tuple = std::tie(args...);
 
@@ -324,7 +332,10 @@ namespace nda {
 
       using remaining = remaining_idx_lists<Args...>;
       if constexpr (remaining::size == 0) {
-        return sliced;
+        if constexpr (CopyElement and std::is_lvalue_reference_v<decltype(sliced)>)
+          return std::remove_cvref_t<decltype(sliced)>{sliced};
+        else
+          return sliced;
       } else {
         // slice the index list at position C with the argument of its dimension
         auto sliced_idx_list = [&]<int C>() {
@@ -393,7 +404,7 @@ namespace nda {
                           << "\n RHS.shape() = " << rhs.shape();
 #endif
       if constexpr (MemoryArray<RHS>) {
-        if (detail::overlap(a, rhs)) return *this = make_regular(rhs);
+        if (detail::overlap(a, rhs)) return *this = typename RHS::regular_type{rhs};
       } else if constexpr (is_expr_indexed_v<RHS>) {
         if (rhs.overlaps(a)) return *this = make_regular(rhs);
       }
@@ -446,7 +457,8 @@ namespace nda {
      * @tparam Args Argument types.
      * @param args Indices or slicing arguments.
      * @return A new expr_indexed with the remaining index lists, or the sliced view or element reference if no
-     * index list remains.
+     * index list remains. A temporary expression over a view with shared ownership returns an element by value, since
+     * a reference would refer to the temporary.
      */
     template <typename... Args>
       requires(detail::is_call_or_slice<rank, Args...>)
@@ -461,11 +473,18 @@ namespace nda {
       return slice_impl(*this, args...);
     }
 
-    /// Rvalue overload for expressions that do not own their data.
+    /// Rvalue overload for expressions over a view.
     template <typename... Args>
       requires(detail::is_call_or_slice<rank, Args...> and not is_regular_v<A>)
     [[nodiscard]] decltype(auto) operator()(Args const &...args) && {
-      return slice_impl(*this, args...);
+      return slice_impl<detail::is_shared_view<A>>(*this, args...);
+    }
+
+    /// Const rvalue overload for expressions over a view.
+    template <typename... Args>
+      requires(detail::is_call_or_slice<rank, Args...> and not is_regular_v<A>)
+    [[nodiscard]] decltype(auto) operator()(Args const &...args) const && {
+      return slice_impl<detail::is_shared_view<A>>(*this, args...);
     }
 
     /// Deleted for temporary expressions that own their data, since the result would refer to the temporary.
@@ -500,10 +519,18 @@ namespace nda {
       return (*this)(x);
     }
 
-    /// Rvalue overload for expressions that do not own their data.
+    /// Rvalue overload for expressions over a view.
     template <typename T>
       requires(not is_regular_v<A>)
     [[nodiscard]] decltype(auto) operator[](T const &x) && {
+      static_assert(rank == 1, "Error in nda::expr_indexed: Subscript operator is only available for rank 1 expressions");
+      return std::move(*this)(x);
+    }
+
+    /// Const rvalue overload for expressions over a view.
+    template <typename T>
+      requires(not is_regular_v<A>)
+    [[nodiscard]] decltype(auto) operator[](T const &x) const && {
       static_assert(rank == 1, "Error in nda::expr_indexed: Subscript operator is only available for rank 1 expressions");
       return std::move(*this)(x);
     }
