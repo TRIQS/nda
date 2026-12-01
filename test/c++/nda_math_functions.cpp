@@ -18,10 +18,9 @@ struct NDAMathFunction : public ::testing::Test {
   protected:
   NDAMathFunction() {
     auto const r = nda::rng::interval{-0.5, 0.5};
-    auto const c = nda::rng::rectangle{r, r};
-    auto &rng    = nda::rng::global_rng();
-    rng.fill(A_d, r);
-    rng.fill(A_c, c);
+    auto &rng    = nda::rng::global_generator();
+    rng.fill(nda::flatten(A_d), r);
+    rng.fill(nda::flatten(A_c), r, r);
   }
 
   std::array<long, 3> shape{2, 3, 4};
@@ -126,12 +125,11 @@ TEST_F(NDAMathFunction, Dagger) {
 
   auto size    = 5;
   auto const r = nda::rng::interval{-0.5, 0.5};
-  auto const c = nda::rng::rectangle{r, r};
-  auto &rng    = nda::rng::global_rng();
+  auto &rng    = nda::rng::global_generator();
   auto M_d     = mat_d(size, size);
   auto M_c     = mat_c(size, size);
-  rng.fill(M_d, r);
-  rng.fill(M_c, c);
+  rng.fill(nda::flatten(M_d), r);
+  rng.fill(nda::flatten(M_c), r, r);
   auto B_d = nda::dagger(M_d);
   auto B_c = nda::dagger(M_c);
   for (int i = 0; i < size; ++i) {

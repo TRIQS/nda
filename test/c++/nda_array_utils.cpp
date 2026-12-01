@@ -13,7 +13,7 @@
 struct NDAArrayUtilities : public ::testing::Test {
   protected:
   NDAArrayUtilities() {
-    nda::rng::global_rng().fill(A_d, nda::rng::interval{-0.5, 0.5});
+    nda::rng::global_generator().fill(nda::flatten(A_d), nda::rng::interval{-0.5, 0.5});
     M_l = nda::matrix<long>::ones(mat_shape);
     V_c = nda::vector<std::complex<double>>::rand(vec_shape);
   }

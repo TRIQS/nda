@@ -390,7 +390,7 @@ auto syhe_matrix(nda::vector<double> const &eigenvalues) {
 template <typename T>
 auto syhe_matrix(int n, double a = 1e-6, double b = 1.0) {
   auto eigenvalues = nda::vector<double>(n);
-  nda::rng::global_rng().fill(eigenvalues, nda::rng::interval{a, b});
+  nda::rng::global_generator().fill(eigenvalues, nda::rng::interval{a, b});
   return syhe_matrix<T>(eigenvalues);
 }
 
@@ -448,7 +448,7 @@ void test_generalized_eigh_eigvalsh(int itype) {
     auto A = syhe_matrix<T>(i, -1, 1);
 
     auto b_ev = nda::vector<double>(i);
-    nda::rng::global_rng().fill(b_ev, nda::rng::interval{1e-3, 1.0});
+    nda::rng::global_generator().fill(b_ev, nda::rng::interval{1e-3, 1.0});
     auto B             = syhe_matrix<T>(b_ev);
     auto const b_min   = nda::min_element(b_ev);
     auto const kappa   = nda::max_element(b_ev) / b_min;

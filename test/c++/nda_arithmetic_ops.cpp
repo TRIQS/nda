@@ -41,16 +41,15 @@ struct NDAArithmeticOps : public ::testing::Test {
   protected:
   NDAArithmeticOps() {
     auto const r = nda::rng::interval{-0.5, 0.5};
-    auto const c = nda::rng::rectangle{r, r};
-    auto &rng    = nda::rng::global_rng();
-    rng.fill(A_d, r);
-    rng.fill(A_c, c);
-    rng.fill(M_d_sq, r);
-    rng.fill(M_c_sq, c);
-    rng.fill(M_d_rect, r);
-    rng.fill(M_c_rect, c);
+    auto &rng    = nda::rng::global_generator();
+    rng.fill(nda::flatten(A_d), r);
+    rng.fill(nda::flatten(A_c), r, r);
+    rng.fill(nda::flatten(M_d_sq), r);
+    rng.fill(nda::flatten(M_c_sq), r, r);
+    rng.fill(nda::flatten(M_d_rect), r);
+    rng.fill(nda::flatten(M_c_rect), r, r);
     rng.fill(V_d, r);
-    rng.fill(V_c, c);
+    rng.fill(V_c, r, r);
   }
 
   std::array<long, 3> arr_shape{2, 3, 4};

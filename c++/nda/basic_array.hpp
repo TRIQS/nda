@@ -435,7 +435,8 @@ namespace nda {
      * @brief Make a random-initialized array with the given shape.
      *
      * @details The random values are taken from a uniform distribution over [0, 1). For a complex array, both real and
-     * imaginary parts are initialized with random values.
+     * imaginary parts are initialized with random values, the real part first. The values are drawn in memory storage
+     * order.
      *
      * @tparam Int Integer type.
      * @param shape Shape of the array.
@@ -446,7 +447,7 @@ namespace nda {
       requires(std::is_floating_point_v<ValueType> or nda::is_complex_v<ValueType>)
     {
       auto res = basic_array{shape};
-      nda::rng::global_rng().fill(res, nda::rng::uniform_distribution<ValueType>{});
+      nda::rng::global_generator().fill(nda::flatten(res));
       return res;
     }
 
@@ -454,7 +455,8 @@ namespace nda {
      * @brief Make a random-initialized array with the given dimensions.
      *
      * @details The random values are taken from a uniform distribution over [0, 1). For a complex array, both real and
-     * imaginary parts are initialized with random values.
+     * imaginary parts are initialized with random values, the real part first. The values are drawn in memory storage
+     * order.
      *
      * @tparam Ints Integer types.
      * @param is Extent (number of elements) along each dimension.

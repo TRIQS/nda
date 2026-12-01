@@ -12,7 +12,6 @@
 
 #include "./concepts.hpp"
 #include "./exceptions.hpp"
-#include "./layout/for_each.hpp"
 #include "./mem/address_space.hpp"
 #include "./traits.hpp"
 
@@ -35,8 +34,7 @@ namespace nda::rng {
    */
 
   /**
-   * @brief Check if a given type is a random number engine that produces 64 random bits per call, e.g.
-   * `std::mt19937_64`.
+   * @brief Check if a given type is a random number engine that produces 64 random bits per call.
    *
    * @tparam E Type to check.
    */
@@ -44,7 +42,9 @@ namespace nda::rng {
   concept Engine = std::uniform_random_bit_generator<E> and (E::min() == 0) and (E::max() == std::numeric_limits<std::uint64_t>::max());
 
   /**
-   * @brief Interval between two values given in any order.
+   * @brief Interval between two values of the same type given in any order.
+   *
+   * @details The default ends are 0 and 1.
    *
    * @tparam T nda::Arithmetic type of the values.
    */
@@ -63,29 +63,15 @@ namespace nda::rng {
     [[nodiscard]] constexpr T max() const { return std::max(a, b); }
   };
 
-  // Class template argument deduction guide.
-  template <typename A, typename B>
-  interval(A, B) -> interval<std::common_type_t<A, B>>;
-
-  /**
-   * @brief Rectangle in the complex plane.
-   *
-   * @tparam T nda::Arithmetic type of the values.
-   */
-  template <Arithmetic T = double>
-  struct rectangle {
-    /// Interval of the real part.
-    interval<T> re;
-
-    /// Interval of the imaginary part.
-    interval<T> im;
-  };
+  // Class template argument deduction guide: both ends must have the same type.
+  template <typename T>
+  interval(T, T) -> interval<T>;
 
   namespace detail {
 
     template <typename T, Engine E>
     T canonical(E &e) {
-      auto const bits = static_cast<std::uint64_t>(e());
+      std::uint64_t const bits = e();
       if constexpr (std::same_as<T, double>) {
         return static_cast<double>(bits >> 11) * 0x1.0p-53;
       } else {
@@ -105,58 +91,35 @@ namespace nda::rng {
   concept Distribution = Engine<E> and std::invocable<D &, E &>;
 
   /**
-   * @brief Uniform distribution over an nda::rng::interval or an nda::rng::rectangle.
+   * @brief Uniform distribution over an nda::rng::interval.
    *
-   * @details Values are drawn from
-   * - [min, max) for floating point types,
-   * - [min, max] for integer types,
-   * - [min, max) for both the real and the imaginary part for complex types.
+   * @details Values are drawn from [interval::min(), interval::max()) for floating point types and from
+   * [interval::min(), interval::max()] for integer types.
    *
-   * @tparam T Integer type (except `bool`), `float`, `double`, `std::complex<float>` or `std::complex<double>`.
+   * @tparam T Integer type (except `bool`), `float` or `double`.
    */
-  template <typename T>
+  template <typename T = double>
   class uniform_distribution {
-    static_assert((std::integral<T> and not std::same_as<T, bool>) or AnyOf<T, float, double, std::complex<float>, std::complex<double>>,
-                  "Error in nda::rng::uniform_distribution: Unsupported value type");
-
-    using real_t = remove_complex_t<T>;
+    static_assert((std::integral<T> and not std::same_as<T, bool>) or AnyOf<T, float, double>,
+                  "Error in nda::rng::uniform_distribution: Unsupported value type (complex values are drawn from two intervals)");
 
     public:
     /// Type of the drawn values.
     using result_type = T;
 
-    /// Default constructor draws from the interval [0, 1) (complex types: from the rectangle [0, 1) x [0, 1)).
+    /// Default constructor draws from the interval [0, 1) ([0, 1] for integer types).
     uniform_distribution() = default;
 
     /**
-     * @brief Construct a uniform distribution over an interval (integer and floating point types).
-     *
-     * @details Throws an nda::runtime_error if the width of a floating point interval is not finite.
+     * @brief Construct a uniform distribution over an interval.
      *
      * @tparam U nda::Arithmetic type of the interval.
      * @param bounds Interval to draw from.
+     * @throws nda::runtime_error If the width of a floating point interval is not finite.
      */
     template <typename U>
-    explicit uniform_distribution(interval<U> const &bounds) : re{static_cast<real_t>(bounds.min()), static_cast<real_t>(bounds.max())} {
-      static_assert(not is_complex_v<T>, "Error in nda::rng::uniform_distribution: Use a rectangle for complex values");
-      check_finite_width(re);
-    }
-
-    /**
-     * @brief Construct a uniform distribution over a rectangle (complex types).
-     *
-     * @details Throws an nda::runtime_error if the width of one of its intervals is not finite.
-     *
-     * @tparam U nda::Arithmetic type of the rectangle.
-     * @param bounds Rectangle to draw from.
-     */
-    template <typename U>
-    explicit uniform_distribution(rectangle<U> const &bounds)
-       : re{static_cast<real_t>(bounds.re.min()), static_cast<real_t>(bounds.re.max())},
-         im{static_cast<real_t>(bounds.im.min()), static_cast<real_t>(bounds.im.max())} {
-      static_assert(is_complex_v<T>, "Error in nda::rng::uniform_distribution: Use an interval for real values");
-      check_finite_width(re);
-      check_finite_width(im);
+    explicit uniform_distribution(interval<U> const &bounds) : lo{static_cast<T>(bounds.min())}, hi{static_cast<T>(bounds.max())} {
+      check_finite_width();
     }
 
     /**
@@ -168,55 +131,43 @@ namespace nda::rng {
      */
     template <Engine E>
     result_type operator()(E &e) const {
-      if constexpr (is_complex_v<T>) {
-        auto const x = draw(re, e);
-        auto const y = draw(im, e);
-        return {x, y};
+      if constexpr (std::integral<T>) {
+        auto const span = static_cast<std::uint64_t>(hi) - static_cast<std::uint64_t>(lo);
+        // smallest 2^k - 1 >= span
+        auto const mask = span == 0 ? std::uint64_t{0} : ~std::uint64_t{0} >> std::countl_zero(span);
+        std::uint64_t r = 0;
+        do { // NOLINT
+          r = e() & mask;
+        } while (r > span);
+        return static_cast<T>(static_cast<std::uint64_t>(lo) + r);
       } else {
-        return draw(re, e);
+        auto const x = std::fma(hi - lo, detail::canonical<T>(e), lo);
+        return x >= hi ? std::nextafter(hi, lo) : x;
       }
     }
 
     private:
-    static void check_finite_width(std::pair<real_t, real_t> const &bounds) {
+    void check_finite_width() const {
       if constexpr (not std::integral<T>) {
-        auto const [min, max] = bounds;
-        if (not std::isfinite(max - min))
-          NDA_RUNTIME_ERROR << "Error in nda::rng::uniform_distribution: The width of the interval [" << min << ", " << max << ") is not finite";
+        if (not std::isfinite(hi - lo))
+          NDA_RUNTIME_ERROR << "Error in nda::rng::uniform_distribution: The width of the interval [" << lo << ", " << hi << ") is not finite";
       }
     }
 
-    template <Engine E>
-    static real_t draw(std::pair<real_t, real_t> const &bounds, E &e) {
-      auto const [min, max] = bounds;
-      if constexpr (std::integral<T>) {
-        auto const span = static_cast<std::uint64_t>(max) - static_cast<std::uint64_t>(min);
-        // smallest 2^k - 1 >= span
-        auto const mask = span == 0 ? std::uint64_t{0} : ~std::uint64_t{0} >> std::countl_zero(span);
-        while (true) {
-          auto const r = static_cast<std::uint64_t>(e()) & mask;
-          if (r <= span) return static_cast<T>(static_cast<std::uint64_t>(min) + r);
-        }
-      } else {
-        auto const x = std::fma(max - min, detail::canonical<real_t>(e), min);
-        return x >= max ? std::nextafter(max, min) : x;
-      }
-    }
-
-    std::pair<real_t, real_t> re = {0, 1};
-    std::pair<real_t, real_t> im = {0, 1};
+    T lo = 0;
+    T hi = 1;
   };
 
   /**
-   * @brief Random number generator that owns an engine and draws values and arrays from it.
+   * @brief Adapter that owns an engine and draws values and arrays from it.
    *
    * @details Engines with fewer than 64 bits per call, e.g. `std::mt19937`, are wrapped in
    * `std::independent_bits_engine<E, 64, std::uint64_t>`. The generator itself satisfies nda::rng::Engine.
    *
    * @tparam E Engine type satisfying `std::uniform_random_bit_generator`.
    */
-  template <std::uniform_random_bit_generator E = std::mt19937_64>
-  class random_number_generator {
+  template <std::uniform_random_bit_generator E>
+  class generator_adapter {
     using engine64_t = std::conditional_t<Engine<E>, E, std::independent_bits_engine<E, 64, std::uint64_t>>;
 
     public:
@@ -233,31 +184,19 @@ namespace nda::rng {
     static constexpr result_type max() { return std::numeric_limits<result_type>::max(); }
 
     /// Default constructor uses a default seeded engine.
-    random_number_generator() = default; //NOLINT
+    generator_adapter() = default; //NOLINT
 
     /**
-     * @brief Construct a generator with an engine seeded with the given seed.
-     * @param seed Seed of the engine.
-     */
-    explicit random_number_generator(std::uint64_t seed) : engine(seed) {}
-
-    /**
-     * @brief Construct a generator from a given engine.
+     * @brief Construct a generator from a seeded engine.
      * @param e Engine.
      */
-    explicit random_number_generator(E e) : engine(std::move(e)) {}
-
-    /**
-     * @brief Seed the engine.
-     * @param seed Seed of the engine.
-     */
-    void seed(std::uint64_t seed) { engine.seed(seed); }
+    explicit generator_adapter(E e) : engine(std::move(e)) {}
 
     /**
      * @brief Draw 64 random bits.
      * @return Random 64-bit unsigned integer.
      */
-    result_type operator()() { return static_cast<result_type>(engine()); }
+    result_type operator()() { return engine(); }
 
     /**
      * @brief Draw a value from a distribution.
@@ -267,17 +206,17 @@ namespace nda::rng {
      * @return Random value.
      */
     template <Distribution<engine64_t> D>
-    auto operator()(D &&dist) {
-      return std::forward<D>(dist)(engine);
+    auto operator()(D &&dist) { // NOLINT (dist is called as an lvalue, not forwarded)
+      return dist(engine);
     }
 
     /**
      * @brief Draw a value from the default nda::rng::uniform_distribution, i.e. from [0, 1).
      *
-     * @tparam T Value type.
+     * @tparam T Integer or floating point value type.
      * @return Random value.
      */
-    template <typename T>
+    template <typename T = double>
     T random() {
       return uniform_distribution<T>{}(engine);
     }
@@ -289,76 +228,127 @@ namespace nda::rng {
      * @tparam U nda::Arithmetic type of the interval.
      * @param bounds Interval to draw from.
      * @return Random value.
+     * @throws nda::runtime_error If the width of a floating point interval is not finite.
      */
-    template <typename T, typename U>
-    T uniform(interval<U> const &bounds) {
+    template <typename T = double, typename U = T>
+    T uniform(interval<U> const &bounds = {}) {
       return uniform_distribution<T>{bounds}(engine);
     }
 
     /**
-     * @brief Draw a complex value from a rectangle (see nda::rng::uniform_distribution).
+     * @brief Draw a complex value with the real and the imaginary part from an interval each.
      *
-     * @tparam T Complex value type.
-     * @tparam U nda::Arithmetic type of the rectangle.
-     * @param bounds Rectangle to draw from.
-     * @return Random value.
+     * @details Both parts are drawn from [interval::min(), interval::max()), the real part first.
+     *
+     * @tparam T Real type of the complex value, `float` or `double`.
+     * @tparam U nda::Arithmetic type of the intervals.
+     * @param re Interval of the real part.
+     * @param im Interval of the imaginary part.
+     * @return Random complex value.
+     * @throws nda::runtime_error If the width of one of the intervals is not finite.
      */
-    template <typename T, typename U>
-    T uniform(rectangle<U> const &bounds) {
-      return uniform_distribution<T>{bounds}(engine);
+    template <typename T = double, typename U = T>
+    std::complex<T> uniform_complex(interval<U> const &re = {}, interval<U> const &im = {}) {
+      return make_uniform_complex<T>(re, im)(engine);
     }
 
     /**
-     * @brief Fill an array or view with values drawn from a distribution.
+     * @brief Fill a 1-dimensional array or view with values drawn from a distribution.
      *
-     * @details The elements are filled in memory order. A distribution passed as an lvalue keeps its state.
+     * @details The elements are filled in index order. Contiguous arrays of higher rank can be filled through
+     * nda::flatten. A distribution passed as an lvalue keeps its state.
      *
-     * @tparam A nda::MemoryArray type in host-accessible memory.
+     * @tparam A nda::MemoryArrayOfRank<1> type in host-accessible memory.
      * @tparam D nda::rng::Distribution type.
      * @param a Array or view to fill.
      * @param dist Distribution.
      */
-    template <MemoryArray A, Distribution<engine64_t> D>
+    template <MemoryArrayOfRank<1> A, Distribution<engine64_t> D>
     void fill(A &&a, D &&dist) { // NOLINT (a is written and dist is called as an lvalue: neither is forwarded)
       static_assert(mem::have_host_compatible_addr_space<std::remove_cvref_t<A>>,
-                    "Error in nda::rng::random_number_generator::fill: The array must be in host-accessible memory");
-      nda::for_each_static<0, get_layout_info<A>.stride_order>(a.shape(), [&](auto... is) { a(is...) = dist(engine); });
+                    "Error in nda::rng::generator_adapter::fill: The array must be in host-accessible memory");
+      for (long i = 0; i < a.size(); ++i) a(i) = dist(engine);
     }
 
     /**
-     * @brief Fill an array or view with values drawn from the distribution `Dist<get_value_t<A>>(args...)`.
+     * @brief Fill a 1-dimensional array or view with values drawn from the distribution `Dist<get_value_t<A>>(args...)`.
      *
      * @details For example, `rng.fill<uniform_distribution>(a, interval{2, 10})`.
      *
      * @tparam Dist Distribution class template with the value type as its template parameter.
-     * @tparam A nda::MemoryArray type in host-accessible memory.
+     * @tparam A nda::MemoryArrayOfRank<1> type in host-accessible memory.
      * @tparam Args Types of the distribution's constructor arguments.
      * @param a Array or view to fill.
      * @param args Constructor arguments of the distribution.
      */
-    template <template <typename> class Dist, MemoryArray A, typename... Args>
+    template <template <typename> class Dist, MemoryArrayOfRank<1> A, typename... Args>
     void fill(A &&a, Args &&...args) { // NOLINT (a is written, not forwarded)
       using dist_t = Dist<get_value_t<A>>;
       static_assert(std::constructible_from<dist_t, Args...>,
-                    "Error in nda::rng::random_number_generator::fill: The distribution cannot be made from the arguments");
+                    "Error in nda::rng::generator_adapter::fill: The distribution cannot be made from the arguments");
       fill(a, dist_t(std::forward<Args>(args)...));
     }
 
     /**
-     * @brief Fill an array or view with values drawn from an nda::rng::uniform_distribution.
+     * @brief Fill a 1-dimensional array or view with values drawn from the interval [0, 1).
      *
-     * @tparam A nda::MemoryArray type in host-accessible memory.
-     * @tparam B nda::rng::interval or nda::rng::rectangle type.
+     * @details For complex arrays, both parts are drawn from [0, 1), the real part first.
+     *
+     * @tparam A nda::MemoryArrayOfRank<1> type in host-accessible memory.
      * @param a Array or view to fill.
-     * @param bounds Interval or rectangle to draw from.
      */
-    template <MemoryArray A, typename B>
-      requires(not Distribution<B, engine64_t>)
-    void fill(A &&a, B const &bounds) { // NOLINT (a is written, not forwarded)
-      fill<uniform_distribution>(a, bounds);
+    template <MemoryArrayOfRank<1> A>
+    void fill(A &&a) { // NOLINT (a is written, not forwarded)
+      using real_t = remove_complex_t<get_value_t<A>>;
+      if constexpr (is_complex_v<get_value_t<A>>) {
+        fill(a, interval<real_t>{}, interval<real_t>{});
+      } else {
+        fill(a, interval<real_t>{});
+      }
+    }
+
+    /**
+     * @brief Fill a 1-dimensional real array or view with values drawn from an interval (see
+     * nda::rng::uniform_distribution).
+     *
+     * @tparam A nda::MemoryArrayOfRank<1> type in host-accessible memory.
+     * @tparam U nda::Arithmetic type of the interval.
+     * @param a Array or view to fill.
+     * @param bounds Interval to draw from.
+     * @throws nda::runtime_error If the width of a floating point interval is not finite.
+     */
+    template <MemoryArrayOfRank<1> A, typename U>
+    void fill(A &&a, interval<U> const &bounds) { // NOLINT (a is written, not forwarded)
+      static_assert(not is_complex_v<get_value_t<A>>, "Error in nda::rng::generator_adapter::fill: Use two intervals for complex arrays");
+      fill(a, uniform_distribution<get_value_t<A>>{bounds});
+    }
+
+    /**
+     * @brief Fill a 1-dimensional complex array or view with values whose real and imaginary parts are drawn from an
+     * interval each (see nda::rng::generator_adapter::uniform_complex).
+     *
+     * @tparam A nda::MemoryArrayOfRank<1> type in host-accessible memory.
+     * @tparam U nda::Arithmetic type of the intervals.
+     * @param a Array or view to fill.
+     * @param re Interval of the real part.
+     * @param im Interval of the imaginary part.
+     * @throws nda::runtime_error If the width of one of the intervals is not finite.
+     */
+    template <MemoryArrayOfRank<1> A, typename U>
+    void fill(A &&a, interval<U> const &re, interval<U> const &im) { // NOLINT (a is written, not forwarded)
+      static_assert(is_complex_v<get_value_t<A>>, "Error in nda::rng::generator_adapter::fill: Use one interval for real arrays");
+      fill(a, make_uniform_complex<remove_complex_t<get_value_t<A>>>(re, im));
     }
 
     private:
+    template <typename T, typename U>
+    static auto make_uniform_complex(interval<U> const &re, interval<U> const &im) {
+      static_assert(AnyOf<T, float, double>, "Error in nda::rng::generator_adapter::uniform_complex: The real type must be float or double");
+      auto const re_dist = uniform_distribution<T>{re};
+      auto const im_dist = uniform_distribution<T>{im};
+      return [re_dist, im_dist](auto &e) { return std::complex<T>{re_dist(e), im_dist(e)}; };
+    }
+
     engine64_t engine;
   };
 
@@ -369,8 +359,8 @@ namespace nda::rng {
    *
    * @return Reference to the global generator.
    */
-  inline random_number_generator<> &global_rng() {
-    static random_number_generator<> rng{};
+  inline generator_adapter<std::mt19937_64> &global_generator() {
+    static generator_adapter<std::mt19937_64> rng{};
     return rng;
   }
 
