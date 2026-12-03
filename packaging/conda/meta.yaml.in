@@ -10,29 +10,33 @@ source:
 
 build:
   number: 0
-  skip: True  # [win or py<30]
+  skip: true  # [win]
+  # Boost is header-only here; libboost-devel provides BoostConfig.cmake for
+  # find_package(Boost) under CMP0167, but its compiled-lib run_export is not needed.
+  ignore_run_exports:
+    - libboost
 
 requirements:
   build:
+    - python                                 # [build_platform != target_platform]
+    - cross-python_{{ target_platform }}     # [build_platform != target_platform]
+    - numpy                                  # [build_platform != target_platform]
     - cmake
     - make
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
+    - {{ stdlib("c") }}
+    - {{ mpi }}                              # [mpi == 'openmpi' and build_platform != target_platform]
   host:
     - triqs {{ '.'.join(version.split('.')[:2]) }}
-    - boost-cpp
+    - libboost-devel
     - hdf5
     - {{ mpi }}
     - libblas
     - liblapack
+    - numpy
     - python
   run:
-    - {{ pin_compatible("triqs", max_pin="x.x") }}
-    - boost-cpp
-    - hdf5
-    - {{ mpi }}
-    - libblas
-    - liblapack
     - python
 
 test:
