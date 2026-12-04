@@ -282,6 +282,27 @@ namespace nda::blas::device {
                  ldb, stride_b, cuscalar(beta), cucplx(c), ldc, stride_c, batch_count);
   }
 
+  // trsm_batch
+  void trsm_batch(char side, char uplo, char op, char diag, int m, int n, float alpha, const float **a, int lda, float **b, int ldb, int batch_count) {
+    CUBLAS_CHECK(cublasStrsmBatched, get_cublas_side(side), get_cublas_fill_mode(uplo), get_cublas_op(op), get_cublas_diag(diag), m, n, &alpha, a,
+                 lda, b, ldb, batch_count);
+  }
+  void trsm_batch(char side, char uplo, char op, char diag, int m, int n, std::complex<float> alpha, const std::complex<float> **a, int lda,
+                  std::complex<float> **b, int ldb, int batch_count) {
+    CUBLAS_CHECK(cublasCtrsmBatched, get_cublas_side(side), get_cublas_fill_mode(uplo), get_cublas_op(op), get_cublas_diag(diag), m, n,
+                 cuscalar(alpha), cucplx(a), lda, cucplx(b), ldb, batch_count);
+  }
+  void trsm_batch(char side, char uplo, char op, char diag, int m, int n, double alpha, const double **a, int lda, double **b, int ldb,
+                  int batch_count) {
+    CUBLAS_CHECK(cublasDtrsmBatched, get_cublas_side(side), get_cublas_fill_mode(uplo), get_cublas_op(op), get_cublas_diag(diag), m, n, &alpha, a,
+                 lda, b, ldb, batch_count);
+  }
+  void trsm_batch(char side, char uplo, char op, char diag, int m, int n, std::complex<double> alpha, const std::complex<double> **a, int lda,
+                  std::complex<double> **b, int ldb, int batch_count) {
+    CUBLAS_CHECK(cublasZtrsmBatched, get_cublas_side(side), get_cublas_fill_mode(uplo), get_cublas_op(op), get_cublas_diag(diag), m, n,
+                 cuscalar(alpha), cucplx(a), lda, cucplx(b), ldb, batch_count);
+  }
+
   // gemv
   void gemv(char op, int m, int n, float alpha, const float *a, int lda, const float *x, int incx, float beta, float *y, int incy) {
     CUBLAS_CHECK(cublasSgemv, get_cublas_op(op), m, n, &alpha, a, lda, x, incx, &beta, y, incy);
