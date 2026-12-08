@@ -169,6 +169,7 @@ catchError {
             dir("$WORKSPACE_TMP/gh-pages") {
               def subdir = "$projectName/${env.BRANCH_NAME}"
               def ghp = scmGit(branches: [[name: 'refs/heads/master']],
+                extensions: [cloneOption(shallow: true, depth: 1, noTags: true)],
                 userRemoteConfigs: [[credentialsId: 'github-jenkins', url: 'https://github.com/TRIQS/TRIQS.github.io.git']])
               checkout scm: ghp, changelog: false, poll: false
               sh "rm -rf ${subdir}"
