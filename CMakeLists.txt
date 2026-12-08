@@ -22,6 +22,9 @@ cmake_policy(VERSION ${CMAKE_VERSION})
 project(nda VERSION 2.0.0 LANGUAGES CXX)
 get_directory_property(IS_SUBPROJECT PARENT_DIRECTORY)
 
+# version displayed in the documentation
+set(BRANCH_FOR_DOC unstable)
+
 message(STATUS "-------- nda version and git hash detection -------------")
 find_package(Git)
 execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse HEAD

@@ -17,7 +17,7 @@ properties([
   pipelineTriggers(keepInstall ? [
     upstream(
       threshold: 'SUCCESS',
-      upstreamProjects: '/CCQ/TRIQS/cpp2py/master,/CCQ/TRIQS/h5/unstable'
+      upstreamProjects: '/CCQ/TRIQS/cpp2py/master,/CCQ/clair/unstable,/CCQ/TRIQS/h5/unstable'
     ), githubPush()
   ] : [githubPush()])
 ])

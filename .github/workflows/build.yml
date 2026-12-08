@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:  [ubuntu-24.04, macos-15]
+        os:  [ubuntu-24.04, macos-26]
         cxx: [g++, clang++]
         doc: [OFF]
         cov: [OFF]
@@ -35,7 +35,7 @@ jobs:
           # Full build with coverage
           - {os: ubuntu-24.04, cxx: g++, doc: OFF, cov: ON, python_hdf5: ON, openmp_mpi: ON }
           # Full build with Documentation
-          - {os: macos-15, cxx: clang++, doc: ON, cov: OFF, python_hdf5: ON, openmp_mpi: ON }
+          - {os: macos-26, cxx: clang++, doc: ON, cov: OFF, python_hdf5: ON, openmp_mpi: ON }
 
     env:
       BUILD_CONFIG: ${{ matrix.os }}-${{ matrix.cxx }}-${{ matrix.doc }}-${{ matrix.cov }}-${{ matrix.python_hdf5 }}-${{ matrix.openmp_mpi }}
