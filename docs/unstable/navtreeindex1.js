@@ -1,5 +1,10 @@
 var NAVTREEINDEX1 =
 {
+"group__av__random.html":[4,0,9],
+"group__av__sym.html":[4,0,10],
+"group__av__types.html":[4,0,11],
+"group__av__utils.html":[4,0,4],
+"group__clef.html":[4,1],
 "group__clef__autoassign.html":[4,1,0],
 "group__clef__eval.html":[4,1,2],
 "group__clef__expr.html":[4,1,3],
@@ -154,6 +159,8 @@ var NAVTREEINDEX1 =
 "print_8hpp_source.html":[4,8,1,39],
 "qr_8hpp.html":[4,8,1,5,11],
 "qr_8hpp_source.html":[4,8,1,5,11],
+"random_8hpp.html":[4,8,1,40],
+"random_8hpp_source.html":[4,8,1,40],
 "range_8hpp.html":[4,8,1,4,5],
 "range_8hpp_source.html":[4,8,1,4,5],
 "scal_8hpp.html":[4,8,1,0,6],
@@ -170,8 +177,8 @@ var NAVTREEINDEX1 =
 "solve_8hpp_source.html":[4,8,1,5,12],
 "stdutil_2concepts_8hpp.html":[4,8,1,8,2],
 "stdutil_2concepts_8hpp_source.html":[4,8,1,8,2],
-"stdutil_8hpp.html":[4,8,1,40],
-"stdutil_8hpp_source.html":[4,8,1,40],
+"stdutil_8hpp.html":[4,8,1,41],
+"stdutil_8hpp_source.html":[4,8,1,41],
 "structnda_1_1__linear__index__t.html":[4,4,1,0],
 "structnda_1_1_c__layout.html":[4,4,0,1],
 "structnda_1_1_c__stride__layout.html":[4,4,0,2],
@@ -242,12 +249,5 @@ var NAVTREEINDEX1 =
 "structnda_1_1mem_1_1handle__shared.html":[4,5,2,2],
 "structnda_1_1mem_1_1handle__sso.html":[4,5,2,3],
 "structnda_1_1mem_1_1handle__stack.html":[4,5,2,4],
-"structnda_1_1mem_1_1init__zero__t.html":[4,5,4,5],
-"structnda_1_1no__alias__accessor.html":[4,0,4,16],
-"structnda_1_1no__alias__accessor_1_1accessor.html":[4,0,4,17],
-"structnda_1_1operation.html":[4,0,9,2],
-"structnda_1_1remove__complex.html":[4,7,3,1],
-"structnda_1_1shared.html":[4,5,3,2],
-"structnda_1_1sso.html":[4,5,3,3],
-"structnda_1_1stack.html":[4,5,3,4]
+"structnda_1_1mem_1_1init__zero__t.html":[4,5,4,5]
 };

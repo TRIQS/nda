@@ -9,9 +9,9 @@ var indexSectionsWithContent =
   6: "ablu",
   7: "dhnu",
   8: "dos",
-  9: "abcdefhilmnopstuv",
+  9: "abcdefhilmnoprstuv",
   10: "0123456789abcdefghijlmnopqrstuvw",
-  11: "abcdfhimnopsv"
+  11: "abcdefhimnopsv"
 };
 
 var indexSectionNames =

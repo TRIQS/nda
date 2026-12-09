@@ -1,5 +1,8 @@
 var searchData=
 [
-  ['ndainitfunc_0',['NdaInitFunc',['../conceptnda_1_1_nda_init_func.html',1,'nda']]],
-  ['ndasymmetry_1',['NdaSymmetry',['../conceptnda_1_1_nda_symmetry.html',1,'nda']]]
+  ['matrix_0',['Matrix',['../conceptnda_1_1_matrix.html',1,'nda']]],
+  ['memoryarray_1',['MemoryArray',['../conceptnda_1_1_memory_array.html',1,'nda']]],
+  ['memoryarrayofrank_2',['MemoryArrayOfRank',['../conceptnda_1_1_memory_array_of_rank.html',1,'nda']]],
+  ['memorymatrix_3',['MemoryMatrix',['../conceptnda_1_1_memory_matrix.html',1,'nda']]],
+  ['memoryvector_4',['MemoryVector',['../conceptnda_1_1_memory_vector.html',1,'nda']]]
 ];

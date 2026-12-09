@@ -86,6 +86,13 @@ var NAVTREE =
           [ "expr_call", "structnda_1_1expr__call.html", null ],
           [ "mapped", "structnda_1_1mapped.html", null ]
         ] ],
+        [ "Random numbers", "group__av__random.html", [
+          [ "Engine", "conceptnda_1_1rng_1_1_engine.html", null ],
+          [ "Distribution", "conceptnda_1_1rng_1_1_distribution.html", null ],
+          [ "generator_adapter", "classnda_1_1rng_1_1generator__adapter.html", null ],
+          [ "interval", "structnda_1_1rng_1_1interval.html", null ],
+          [ "uniform_distribution", "classnda_1_1rng_1_1uniform__distribution.html", null ]
+        ] ],
         [ "Symmetries", "group__av__sym.html", [
           [ "NdaSymmetry", "conceptnda_1_1_nda_symmetry.html", null ],
           [ "NdaInitFunc", "conceptnda_1_1_nda_init_func.html", null ],
@@ -261,8 +268,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "__impl__basic__array__view__common_8hpp_source.html",
-"group__clef__autoassign.html",
-"structnda_1_1tensor_1_1tensor__view.html"
+"group__av__random.html",
+"structnda_1_1no__alias__accessor.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

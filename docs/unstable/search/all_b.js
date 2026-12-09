@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['a_0',['a',['../structnda_1_1expr__unary.html#a39c5061eb97d542f0cce1fd43f916783',1,'nda::expr_unary::a'],['../structnda_1_1expr__call.html#a24dcf04345b1f23bf15b46c15cdcf89f',1,'nda::expr_call::a']]],
+  ['a_0',['a',['../structnda_1_1expr__unary.html#a39c5061eb97d542f0cce1fd43f916783',1,'nda::expr_unary::a'],['../structnda_1_1expr__call.html#a24dcf04345b1f23bf15b46c15cdcf89f',1,'nda::expr_call::a'],['../structnda_1_1rng_1_1interval.html#a65fce8547b635b2c337a6e3115cdd7c8',1,'nda::rng::interval::a']]],
   ['a_20contiguous_20range_1',['Assigning a contiguous range',['../ex3.html#ex3_p4',1,'']]],
   ['a_20full_20view_20on_20an_20array_20view_2',['Creating a full view on an array/view',['../ex4.html#ex4_p1',1,'']]],
   ['a_20given_20shape_3',['Constructing an array with a given shape',['../ex2.html#ex2_p2',1,'']]],

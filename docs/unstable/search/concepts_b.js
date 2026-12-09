@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['scalar_0',['Scalar',['../conceptnda_1_1_scalar.html',1,'nda']]],
-  ['stdarrayoflong_1',['StdArrayOfLong',['../conceptnda_1_1_std_array_of_long.html',1,'nda']]]
+  ['pivotarrayfor_0',['PivotArrayFor',['../conceptnda_1_1blas__lapack_1_1_pivot_array_for.html',1,'nda::blas_lapack']]]
 ];

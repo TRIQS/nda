@@ -18,5 +18,5 @@ var searchData=
   ['norm_2ehpp_15',['norm.hpp',['../norm_8hpp.html',1,'']]],
   ['norms_20and_20other_20numbers_16',['Norms and other numbers',['../group__linalg__norms.html',1,'']]],
   ['num_5fclasses_17',['num_classes',['../classnda_1_1sym__grp.html#a2f0f65bcc46beced34af1335acc344cf',1,'nda::sym_grp']]],
-  ['numbers_18',['Norms and other numbers',['../group__linalg__norms.html',1,'']]]
+  ['numbers_18',['numbers',['../group__linalg__norms.html',1,'Norms and other numbers'],['../group__av__random.html',1,'Random numbers']]]
 ];

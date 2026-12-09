@@ -37,7 +37,7 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">TRIQS/nda<span id="projectnumber">&#160;2.0.0</span>
+   <div id="projectname">TRIQS/nda<span id="projectnumber">&#160;unstable</span>
    </div>
    <div id="projectbrief">Multi-dimensional array library for C++</div>
   </td>
@@ -398,6 +398,14 @@ requires (sizeof...(Ints) == Rank)</td></tr>
 requires (std::is_floating_point_v&lt;ValueType&gt; or <a class="el" href="group__utils__type__traits.html#ga1a3e755a22503182b586c887561a2517">nda::is_complex_v</a>&lt;ValueType&gt;)</td></tr>
 <tr class="memitem:afee46ba48f00ff7d4c9ddb9890e0c451 template"><td class="memItemLeft">static basic_array&#160;</td><td class="memItemRight"><a class="el" href="#afee46ba48f00ff7d4c9ddb9890e0c451">rand</a> (std::array&lt; Int, Rank &gt; const &amp;shape)</td></tr>
 <tr class="memdesc:afee46ba48f00ff7d4c9ddb9890e0c451"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make a random-initialized array with the given shape.  <br /></td></tr>
+<tr class="memitem:a0c9826d183718e75a652f524698583ae" id="r_a0c9826d183718e75a652f524698583ae"><td class="memTemplParams" colspan="2">template&lt;std::integral Int = long&gt; <br />
+requires (std::is_floating_point_v&lt;ValueType&gt;)</td></tr>
+<tr class="memitem:a0c9826d183718e75a652f524698583ae template"><td class="memItemLeft">static basic_array&#160;</td><td class="memItemRight"><a class="el" href="#a0c9826d183718e75a652f524698583ae">rand</a> (std::array&lt; Int, Rank &gt; const &amp;shape, <a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;bounds)</td></tr>
+<tr class="memdesc:a0c9826d183718e75a652f524698583ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make a real array with the given shape and initialize it with random values from an interval.  <br /></td></tr>
+<tr class="memitem:a54ac8616a4a0a024aa5f015e6d170280" id="r_a54ac8616a4a0a024aa5f015e6d170280"><td class="memTemplParams" colspan="2">template&lt;std::integral Int = long&gt; <br />
+requires (<a class="el" href="group__utils__type__traits.html#ga1a3e755a22503182b586c887561a2517">nda::is_complex_v</a>&lt;ValueType&gt;)</td></tr>
+<tr class="memitem:a54ac8616a4a0a024aa5f015e6d170280 template"><td class="memItemLeft">static basic_array&#160;</td><td class="memItemRight"><a class="el" href="#a54ac8616a4a0a024aa5f015e6d170280">rand</a> (std::array&lt; Int, Rank &gt; const &amp;shape, <a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;re, <a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;im)</td></tr>
+<tr class="memdesc:a54ac8616a4a0a024aa5f015e6d170280"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make a complex array with the given shape and initialize it with random values from two intervals.  <br /></td></tr>
 <tr class="memitem:a914577bbce99d00d24083737630e8252" id="r_a914577bbce99d00d24083737630e8252"><td class="memTemplParams" colspan="2">template&lt;std::integral... Ints&gt; <br />
 requires (sizeof...(Ints) == Rank)</td></tr>
 <tr class="memitem:a914577bbce99d00d24083737630e8252 template"><td class="memItemLeft">static basic_array&#160;</td><td class="memItemRight"><a class="el" href="#a914577bbce99d00d24083737630e8252">zeros</a> (Ints... is)</td></tr>
@@ -1057,7 +1065,7 @@ template&lt;char ResultAlgebra, bool SelfIsRvalue, typename Self, typename... Ts
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Result of the function call depending on the given arguments and type of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00758">758</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00794">794</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1089,7 +1097,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get a pointer to the actual data (in general this is not the beginning of the memory block for a view). </p>
 <dl class="section return"><dt>Returns</dt><dd>Const pointer to the first element of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00622">622</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00658">658</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1121,7 +1129,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get a pointer to the actual data (in general this is not the beginning of the memory block for a view). </p>
 <dl class="section return"><dt>Returns</dt><dd>Pointer to the first element of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00628">628</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00664">664</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1153,7 +1161,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Is the view/array empty? </p>
 <dl class="section return"><dt>Returns</dt><dd>True if the view/array does not contain any elements. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00664">664</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00700">700</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1185,7 +1193,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get the extent of the i<sup>th</sup> dimension. </p>
 <dl class="section return"><dt>Returns</dt><dd>Number of elements along the i<sup>th</sup> dimension. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00673">673</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00709">709</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1217,7 +1225,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Are all the strides of the memory layout of the view/array positive? </p>
 <dl class="section return"><dt>Returns</dt><dd>True if the <a class="el" href="classnda_1_1idx__map.html" title="Layout that specifies how to map multi-dimensional indices to a linear/flat index.">nda::idx_map</a> has positive strides, false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00658">658</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00694">694</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1249,7 +1257,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get the memory layout of the view/array. </p>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="classnda_1_1idx__map.html" title="Layout that specifies how to map multi-dimensional indices to a linear/flat index.">nda::idx_map</a> specifying the layout of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00590">590</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00626">626</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1281,7 +1289,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get a range that generates all valid index tuples. </p>
 <dl class="section return"><dt>Returns</dt><dd>An <span class="tt">itertools::multiplied</span> range that can be used to iterate over all valid index tuples. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00690">690</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00726">726</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1313,7 +1321,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Is the memory layout of the view/array contiguous? </p>
 <dl class="section return"><dt>Returns</dt><dd>True if the <a class="el" href="classnda_1_1idx__map.html" title="Layout that specifies how to map multi-dimensional indices to a linear/flat index.">nda::idx_map</a> is contiguous, false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00652">652</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00688">688</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1343,7 +1351,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 </div><div class="memdoc">
 <dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000005">Deprecated</a></b></dt><dd>Use <a class="el" href="#a6d8c573b1dc4875c276054c6e988ddd3" title="Is the view/array empty?">empty()</a> instead. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00667">667</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00703">703</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1375,7 +1383,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Is the stride order of the view/array in C-order? </p>
 <dl class="section return"><dt>Returns</dt><dd>True if the stride order of the <a class="el" href="classnda_1_1idx__map.html" title="Layout that specifies how to map multi-dimensional indices to a linear/flat index.">nda::idx_map</a> is C-order, false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00696">696</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00732">732</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1407,7 +1415,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Is the stride order of the view/array in Fortran-order? </p>
 <dl class="section return"><dt>Returns</dt><dd>True if the stride order of the <a class="el" href="classnda_1_1idx__map.html" title="Layout that specifies how to map multi-dimensional indices to a linear/flat index.">nda::idx_map</a> is Fortran-order, false otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00702">702</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00738">738</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1540,7 +1548,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Const reference to the element at the given linear index. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00713">713</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00749">749</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1600,7 +1608,7 @@ template&lt;typename... Ts&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Result of the function call depending on the given arguments and type of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00823">823</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00859">859</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1648,7 +1656,7 @@ template&lt;typename RHS&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Reference to this object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00979">979</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l01015">1015</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1696,7 +1704,7 @@ template&lt;typename RHS&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Reference to this object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00943">943</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00979">979</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1744,7 +1752,7 @@ template&lt;typename RHS&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Reference to this object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00961">961</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00997">997</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1792,7 +1800,7 @@ template&lt;typename RHS&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Reference to this object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00997">997</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l01033">1033</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1839,7 +1847,7 @@ template&lt;char A, typename CP&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00494">494</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00530">530</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1885,7 +1893,7 @@ template&lt;ArrayInitializer&lt; basic_array &gt; Initializer&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00543">543</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00579">579</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1932,7 +1940,7 @@ requires (Rank == 1 and not MemoryArray&lt;R&gt; and not <a class="el" href="gro
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Reference to this object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l01011">1011</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l01047">1047</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -1978,7 +1986,7 @@ template&lt;ArrayOfRank&lt; Rank &gt; RHS&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00509">509</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00545">545</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2028,7 +2036,7 @@ requires (<a class="el" href="group__utils__type__traits.html#ga6af5475247be0243
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00526">526</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00562">562</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2083,12 +2091,12 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Result of the subscript operation depending on the given argument and type of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00863">863</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00899">899</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
 <a id="ac25e1eebcc4bfc145a7d887ed3587ef2" name="ac25e1eebcc4bfc145a7d887ed3587ef2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac25e1eebcc4bfc145a7d887ed3587ef2">&#9670;&#160;</a></span>rand() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac25e1eebcc4bfc145a7d887ed3587ef2">&#9670;&#160;</a></span>rand() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2116,7 +2124,7 @@ requires (sizeof...(Ints) == Rank)</div>
 </div><div class="memdoc">
 
 <p>Make a random-initialized array with the given dimensions. </p>
-<p>The random values are taken from a uniform distribution over [0, 1). For a complex array, both real and imaginary parts are initialized with random values.</p>
+<p>The random values are taken from a uniform distribution over [0, 1). For a complex array, both real and imaginary parts are initialized with random values, the real part first. The values are drawn in memory storage order.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Ints</td><td>Integer types. </td></tr>
@@ -2131,12 +2139,12 @@ requires (sizeof...(Ints) == Rank)</div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Random-initialized array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00471">471</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00507">507</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
 <a id="afee46ba48f00ff7d4c9ddb9890e0c451" name="afee46ba48f00ff7d4c9ddb9890e0c451"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afee46ba48f00ff7d4c9ddb9890e0c451">&#9670;&#160;</a></span>rand() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afee46ba48f00ff7d4c9ddb9890e0c451">&#9670;&#160;</a></span>rand() <span class="overload">[2/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2164,7 +2172,7 @@ requires (std::is_floating_point_v&lt;ValueType&gt; or <a class="el" href="group
 </div><div class="memdoc">
 
 <p>Make a random-initialized array with the given shape. </p>
-<p>The random values are taken from a uniform distribution over [0, 1). For a complex array, both real and imaginary parts are initialized with random values.</p>
+<p>The random values are taken from a uniform distribution over [0, 1). For a complex array, both real and imaginary parts are initialized with random values, the real part first. The values are drawn in memory storage order.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Int</td><td>Integer type. </td></tr>
@@ -2179,7 +2187,119 @@ requires (std::is_floating_point_v&lt;ValueType&gt; or <a class="el" href="group
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Random-initialized array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00444">444</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00445">445</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0c9826d183718e75a652f524698583ae" name="a0c9826d183718e75a652f524698583ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c9826d183718e75a652f524698583ae">&#9670;&#160;</a></span>rand() <span class="overload">[3/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, typename ContainerPolicy&gt; </div>
+<div class="memtemplate">
+template&lt;std::integral Int = long&gt; <br />
+requires (std::is_floating_point_v&lt;ValueType&gt;)</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">basic_array <a class="el" href="classnda_1_1basic__array.html">nda::basic_array</a>&lt; ValueType, Rank, LayoutPolicy, Algebra, ContainerPolicy &gt;::rand </td>
+          <td>(</td>
+          <td class="paramtype">std::array&lt; Int, Rank &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>shape</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>bounds</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Make a real array with the given shape and initialize it with random values from an interval. </p>
+<p>The random values are taken from a uniform distribution over [interval::min(), interval::max()) and are drawn in memory storage order.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Int</td><td>Integer type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">shape</td><td>Shape of the array. </td></tr>
+    <tr><td class="paramname">bounds</td><td><a class="el" href="structnda_1_1rng_1_1interval.html" title="Interval between two values of the same type given in any order.">nda::rng::interval</a> to draw from. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Random-initialized array. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00465">465</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a54ac8616a4a0a024aa5f015e6d170280" name="a54ac8616a4a0a024aa5f015e6d170280"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54ac8616a4a0a024aa5f015e6d170280">&#9670;&#160;</a></span>rand() <span class="overload">[4/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, typename ContainerPolicy&gt; </div>
+<div class="memtemplate">
+template&lt;std::integral Int = long&gt; <br />
+requires (<a class="el" href="group__utils__type__traits.html#ga1a3e755a22503182b586c887561a2517">nda::is_complex_v</a>&lt;ValueType&gt;)</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">basic_array <a class="el" href="classnda_1_1basic__array.html">nda::basic_array</a>&lt; ValueType, Rank, LayoutPolicy, Algebra, ContainerPolicy &gt;::rand </td>
+          <td>(</td>
+          <td class="paramtype">std::array&lt; Int, Rank &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>shape</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>re</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>im</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Make a complex array with the given shape and initialize it with random values from two intervals. </p>
+<p>The real and imaginary parts are taken from uniform distributions over [interval::min(), interval::max()) of their interval, the real part first. The values are drawn in memory storage order.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Int</td><td>Integer type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">shape</td><td>Shape of the array. </td></tr>
+    <tr><td class="paramname">re</td><td><a class="el" href="structnda_1_1rng_1_1interval.html" title="Interval between two values of the same type given in any order.">nda::rng::interval</a> of the real part. </td></tr>
+    <tr><td class="paramname">im</td><td><a class="el" href="structnda_1_1rng_1_1interval.html" title="Interval between two values of the same type given in any order.">nda::rng::interval</a> of the imaginary part. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Random-initialized array. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00486">486</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2225,7 +2345,7 @@ template&lt;std::integral... Ints&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00560">560</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00596">596</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2263,7 +2383,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00575">575</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00611">611</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2295,7 +2415,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get the shape of the view/array. </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">std::array&lt;long, Rank&gt;</span> object specifying the shape of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00634">634</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00670">670</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2325,7 +2445,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 </div><div class="memdoc">
 <dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000006">Deprecated</a></b></dt><dd>Use <span class="tt">extent(i)</span> or <span class="tt"><a class="el" href="#adab520b56c36cf8eabffee5f869ce15a" title="Get the shape of the view/array.">shape()</a>[i]</span> instead. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00684">684</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00720">720</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2357,7 +2477,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get the total size of the view/array. </p>
 <dl class="section return"><dt>Returns</dt><dd>Number of elements contained in the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00646">646</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00682">682</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2389,7 +2509,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get the data storage of the view/array. </p>
 <dl class="section return"><dt>Returns</dt><dd>A copy of the memory handle of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00608">608</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00644">644</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2421,7 +2541,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get the data storage of the view/array. </p>
 <dl class="section return"><dt>Returns</dt><dd>A reference to the memory handle of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00602">602</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00638">638</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2453,7 +2573,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get the data storage of the view/array. </p>
 <dl class="section return"><dt>Returns</dt><dd>A const reference to the memory handle of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00596">596</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00632">632</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2485,7 +2605,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get the stride order of the memory layout of the view/array (see <a class="el" href="classnda_1_1idx__map.html" title="Layout that specifies how to map multi-dimensional indices to a linear/flat index.">nda::idx_map</a> for more details on how we define stride orders). </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">std::array&lt;int, Rank&gt;</span> object specifying the stride order. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00616">616</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00652">652</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>
@@ -2517,7 +2637,7 @@ template&lt;typename ValueType, int Rank, typename LayoutPolicy, char Algebra, t
 <p>Get the strides of the view/array (see <a class="el" href="classnda_1_1idx__map.html" title="Layout that specifies how to map multi-dimensional indices to a linear/flat index.">nda::idx_map</a> for more details on how we define strides). </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">std::array&lt;long, Rank&gt;</span> object specifying the strides of the view/array. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00640">640</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__array_8hpp_source.html#l00676">676</a> of file <a class="el" href="basic__array_8hpp_source.html">basic_array.hpp</a>.</p>
 
 </div>
 </div>

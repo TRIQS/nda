@@ -37,7 +37,7 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">TRIQS/nda<span id="projectnumber">&#160;2.0.0</span>
+   <div id="projectname">TRIQS/nda<span id="projectnumber">&#160;unstable</span>
    </div>
    <div id="projectbrief">Multi-dimensional array library for C++</div>
   </td>
@@ -216,6 +216,14 @@ requires (<a class="el" href="group__utils__type__traits.html#gadb69652fdcf2bc30
 requires (std::is_floating_point_v&lt;ValueType&gt; or <a class="el" href="group__utils__type__traits.html#ga1a3e755a22503182b586c887561a2517">nda::is_complex_v</a>&lt;ValueType&gt;)</td></tr>
 <tr class="memitem:gae67b2d9014b1ad841fb50b8dbd265788 template"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#gae67b2d9014b1ad841fb50b8dbd265788">nda::rand</a> (std::array&lt; Int, Rank &gt; const &amp;shape)</td></tr>
 <tr class="memdesc:gae67b2d9014b1ad841fb50b8dbd265788"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make an array of the given shape and initialize it with random values from the uniform distribution over [0, 1).  <br /></td></tr>
+<tr class="memitem:gaafdaecdb928dea42c85ebda236952497" id="r_gaafdaecdb928dea42c85ebda236952497"><td class="memTemplParams" colspan="2">template&lt;typename ValueType = double, std::integral Int, auto Rank&gt; <br />
+requires (std::is_floating_point_v&lt;ValueType&gt;)</td></tr>
+<tr class="memitem:gaafdaecdb928dea42c85ebda236952497 template"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#gaafdaecdb928dea42c85ebda236952497">nda::rand</a> (std::array&lt; Int, Rank &gt; const &amp;shape, <a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;bounds)</td></tr>
+<tr class="memdesc:gaafdaecdb928dea42c85ebda236952497"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make a real array of the given shape and initialize it with random values from the uniform distribution over an interval.  <br /></td></tr>
+<tr class="memitem:ga7575119bdc66141034fef32ad0f1b663" id="r_ga7575119bdc66141034fef32ad0f1b663"><td class="memTemplParams" colspan="2">template&lt;typename ValueType, std::integral Int, auto Rank&gt; <br />
+requires (<a class="el" href="group__utils__type__traits.html#ga1a3e755a22503182b586c887561a2517">nda::is_complex_v</a>&lt;ValueType&gt;)</td></tr>
+<tr class="memitem:ga7575119bdc66141034fef32ad0f1b663 template"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#ga7575119bdc66141034fef32ad0f1b663">nda::rand</a> (std::array&lt; Int, Rank &gt; const &amp;shape, <a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;re, <a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;im)</td></tr>
+<tr class="memdesc:ga7575119bdc66141034fef32ad0f1b663"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make a complex array of the given shape and initialize its real and imaginary parts with random values from the uniform distributions over two intervals.  <br /></td></tr>
 <tr class="memitem:ga45f52137a4bfd2926583530f73c29c1c" id="r_ga45f52137a4bfd2926583530f73c29c1c"><td class="memTemplParams" colspan="2">template&lt;int N, typename A&gt; <br />
 requires (<a class="el" href="group__av__utils.html#gad19aaebe79b6d698a818828217032489">nda::is_regular_or_view_v</a>&lt;A&gt;)</td></tr>
 <tr class="memitem:ga45f52137a4bfd2926583530f73c29c1c template"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#ga45f52137a4bfd2926583530f73c29c1c">nda::reinterpret_add_fast_dims_of_size_one</a> (A &amp;&amp;a)</td></tr>
@@ -390,7 +398,7 @@ template&lt;size_t Axis = 0, Array A0, Array... As&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>New <a class="el" href="group__av__types.html#ga72f3fdf9760fa22c35442cdf2eb6768d" title="Alias template of an nda::basic_array with an &#39;A&#39; algebra.">nda::array</a> with the concatenated data. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00589">589</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00631">631</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -764,7 +772,7 @@ template&lt;typename T, int R, typename LP, char A, typename CP&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__av__types.html#ga70e5d7cb42b86d11b8a5077fe36eafa3" title="Same as nda::array_view except for const value types.">nda::array_const_view</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00399">399</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00441">441</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -807,7 +815,7 @@ template&lt;typename T, int R, typename LP, char A, typename AP, typename OP&gt;
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__av__types.html#ga70e5d7cb42b86d11b8a5077fe36eafa3" title="Same as nda::array_view except for const value types.">nda::array_const_view</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00417">417</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00459">459</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -849,7 +857,7 @@ template&lt;typename T, int R, typename LP, char A, typename CP&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__av__types.html#ga1c94319bb2a4d552dac28117b1788934" title="Alias template of an nda::basic_array_view with an &#39;A&#39; algebra, nda::default_accessor and nda::borrow...">nda::array_view</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00364">364</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00406">406</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -892,7 +900,7 @@ template&lt;typename T, int R, typename LP, char A, typename AP, typename OP&gt;
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__av__types.html#ga1c94319bb2a4d552dac28117b1788934" title="Alias template of an nda::basic_array_view with an &#39;A&#39; algebra, nda::default_accessor and nda::borrow...">nda::array_view</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00382">382</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00424">424</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -934,7 +942,7 @@ template&lt;typename T, int R, typename LP, char A, typename CP&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="classnda_1_1basic__array__view.html" title="A generic view of a multi-dimensional array.">nda::basic_array_view</a> object with a const value type. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00329">329</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00371">371</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -977,7 +985,7 @@ template&lt;typename T, int R, typename LP, char A, typename AP, typename OP&gt;
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="classnda_1_1basic__array__view.html" title="A generic view of a multi-dimensional array.">nda::basic_array_view</a> object with a const value type. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00347">347</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00389">389</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -1019,7 +1027,7 @@ template&lt;typename T, int R, typename LP, char A, typename CP&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__av__types.html#ga58a262cfedf67b57f0dc1347150bdce6" title="Alias template of an nda::basic_array_view with rank 2, an &#39;M&#39; algebra, nda::default_accessor and nda...">nda::matrix_view</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00434">434</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00476">476</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -1062,7 +1070,7 @@ template&lt;typename T, int R, typename LP, char A, typename AP, typename OP&gt;
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__av__types.html#ga58a262cfedf67b57f0dc1347150bdce6" title="Alias template of an nda::basic_array_view with rank 2, an &#39;M&#39; algebra, nda::default_accessor and nda...">nda::matrix_view</a> object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00451">451</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00493">493</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -1106,7 +1114,7 @@ template&lt;typename A, typename A_t = std::decay_t&lt;A&gt;&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Regular object. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00225">225</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00267">267</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -1286,7 +1294,7 @@ template&lt;uint64_t Permutation, MemoryArray A&gt; </div>
 </div>
 </div>
 <a id="ga6888305d7dafa3d8ae91eba441c8700c" name="ga6888305d7dafa3d8ae91eba441c8700c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga6888305d7dafa3d8ae91eba441c8700c">&#9670;&#160;</a></span>rand() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6888305d7dafa3d8ae91eba441c8700c">&#9670;&#160;</a></span>rand() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1321,12 +1329,12 @@ template&lt;typename RealType = double, std::integral... Ints&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Random-initialized <a class="el" href="group__av__types.html#ga72f3fdf9760fa22c35442cdf2eb6768d" title="Alias template of an nda::basic_array with an &#39;A&#39; algebra.">nda::array</a> or scalar if no arguments are given. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00176">176</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00218">218</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
 <a id="gae67b2d9014b1ad841fb50b8dbd265788" name="gae67b2d9014b1ad841fb50b8dbd265788"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gae67b2d9014b1ad841fb50b8dbd265788">&#9670;&#160;</a></span>rand() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#gae67b2d9014b1ad841fb50b8dbd265788">&#9670;&#160;</a></span>rand() <span class="overload">[2/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1364,6 +1372,106 @@ requires (std::is_floating_point_v&lt;ValueType&gt; or <a class="el" href="group
 <dl class="section return"><dt>Returns</dt><dd>Random-initialized <a class="el" href="group__av__types.html#ga72f3fdf9760fa22c35442cdf2eb6768d" title="Alias template of an nda::basic_array with an &#39;A&#39; algebra.">nda::array</a> or scalar if <span class="tt">Rank == 0</span>. </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00154">154</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+
+</div>
+</div>
+<a id="gaafdaecdb928dea42c85ebda236952497" name="gaafdaecdb928dea42c85ebda236952497"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaafdaecdb928dea42c85ebda236952497">&#9670;&#160;</a></span>rand() <span class="overload">[3/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename ValueType = double, std::integral Int, auto Rank&gt; <br />
+requires (std::is_floating_point_v&lt;ValueType&gt;)</div>
+      <table class="memname">
+        <tr>
+          <td class="memname">auto nda::rand </td>
+          <td>(</td>
+          <td class="paramtype">std::array&lt; Int, Rank &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>shape</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>bounds</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><code>#include &lt;<a class="el" href="basic__functions_8hpp.html">nda/basic_functions.hpp</a>&gt;</code></p>
+
+<p>Make a real array of the given shape and initialize it with random values from the uniform distribution over an interval. </p>
+<p>For a more specific array type consider using <a class="el" href="classnda_1_1basic__array.html#afee46ba48f00ff7d4c9ddb9890e0c451" title="Make a random-initialized array with the given shape.">nda::basic_array::rand</a>.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">ValueType</td><td>Value type of the array, a floating point type. </td></tr>
+    <tr><td class="paramname">Int</td><td>Integer type. </td></tr>
+    <tr><td class="paramname">Rank</td><td>Rank of the array. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">shape</td><td>Shape of the array. </td></tr>
+    <tr><td class="paramname">bounds</td><td><a class="el" href="structnda_1_1rng_1_1interval.html" title="Interval between two values of the same type given in any order.">nda::rng::interval</a> to draw from. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Random-initialized <a class="el" href="group__av__types.html#ga72f3fdf9760fa22c35442cdf2eb6768d" title="Alias template of an nda::basic_array with an &#39;A&#39; algebra.">nda::array</a>. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00178">178</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ga7575119bdc66141034fef32ad0f1b663" name="ga7575119bdc66141034fef32ad0f1b663"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7575119bdc66141034fef32ad0f1b663">&#9670;&#160;</a></span>rand() <span class="overload">[4/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename ValueType, std::integral Int, auto Rank&gt; <br />
+requires (<a class="el" href="group__utils__type__traits.html#ga1a3e755a22503182b586c887561a2517">nda::is_complex_v</a>&lt;ValueType&gt;)</div>
+      <table class="memname">
+        <tr>
+          <td class="memname">auto nda::rand </td>
+          <td>(</td>
+          <td class="paramtype">std::array&lt; Int, Rank &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>shape</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>re</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;</td>          <td class="paramname"><span class="paramname"><em>im</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><code>#include &lt;<a class="el" href="basic__functions_8hpp.html">nda/basic_functions.hpp</a>&gt;</code></p>
+
+<p>Make a complex array of the given shape and initialize its real and imaginary parts with random values from the uniform distributions over two intervals. </p>
+<p>For a more specific array type consider using <a class="el" href="classnda_1_1basic__array.html#afee46ba48f00ff7d4c9ddb9890e0c451" title="Make a random-initialized array with the given shape.">nda::basic_array::rand</a>.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">ValueType</td><td>Value type of the array, a complex type. </td></tr>
+    <tr><td class="paramname">Int</td><td>Integer type. </td></tr>
+    <tr><td class="paramname">Rank</td><td>Rank of the array. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">shape</td><td>Shape of the array. </td></tr>
+    <tr><td class="paramname">re</td><td><a class="el" href="structnda_1_1rng_1_1interval.html" title="Interval between two values of the same type given in any order.">nda::rng::interval</a> of the real part. </td></tr>
+    <tr><td class="paramname">im</td><td><a class="el" href="structnda_1_1rng_1_1interval.html" title="Interval between two values of the same type given in any order.">nda::rng::interval</a> of the imaginary part. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Random-initialized <a class="el" href="group__av__types.html#ga72f3fdf9760fa22c35442cdf2eb6768d" title="Alias template of an nda::basic_array with an &#39;A&#39; algebra.">nda::array</a>. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00199">199</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -1569,7 +1677,7 @@ requires (<a class="el" href="group__av__utils.html#gad19aaebe79b6d698a818828217
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00305">305</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00347">347</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -1608,7 +1716,7 @@ template&lt;MemoryArray A&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>(Regular) object on device memory. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00266">266</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00308">308</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -1647,7 +1755,7 @@ template&lt;MemoryArray A&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>(Regular) object on host memory. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00248">248</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00290">290</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>
@@ -1686,7 +1794,7 @@ template&lt;MemoryArray A&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>(Regular) object on unified memory. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00284">284</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="basic__functions_8hpp_source.html#l00326">326</a> of file <a class="el" href="basic__functions_8hpp_source.html">basic_functions.hpp</a>.</p>
 
 </div>
 </div>

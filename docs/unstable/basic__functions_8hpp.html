@@ -37,7 +37,7 @@ window.MathJax = {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">TRIQS/nda<span id="projectnumber">&#160;2.0.0</span>
+   <div id="projectname">TRIQS/nda<span id="projectnumber">&#160;unstable</span>
    </div>
    <div id="projectbrief">Multi-dimensional array library for C++</div>
   </td>
@@ -129,12 +129,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('basic__functio
 <code>#include &quot;<a class="el" href="exceptions_8hpp_source.html">./exceptions.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="for__each_8hpp_source.html">./layout/for_each.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="address__space_8hpp_source.html">./mem/address_space.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="random_8hpp_source.html">./random.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="traits_8hpp_source.html">./traits.hpp</a>&quot;</code><br />
 <code>#include &lt;itertools/itertools.hpp&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;concepts&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
-<code>#include &lt;random&gt;</code><br />
 <code>#include &lt;tuple&gt;</code><br />
 <code>#include &lt;type_traits&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
@@ -215,6 +215,14 @@ requires (<a class="el" href="group__utils__type__traits.html#gadb69652fdcf2bc30
 requires (std::is_floating_point_v&lt;ValueType&gt; or <a class="el" href="group__utils__type__traits.html#ga1a3e755a22503182b586c887561a2517">nda::is_complex_v</a>&lt;ValueType&gt;)</td></tr>
 <tr class="memitem:gae67b2d9014b1ad841fb50b8dbd265788 template"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="group__av__factories.html#gae67b2d9014b1ad841fb50b8dbd265788">nda::rand</a> (std::array&lt; Int, Rank &gt; const &amp;shape)</td></tr>
 <tr class="memdesc:gae67b2d9014b1ad841fb50b8dbd265788"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make an array of the given shape and initialize it with random values from the uniform distribution over [0, 1).  <br /></td></tr>
+<tr class="memitem:gaafdaecdb928dea42c85ebda236952497" id="r_gaafdaecdb928dea42c85ebda236952497"><td class="memTemplParams" colspan="2">template&lt;typename ValueType = double, std::integral Int, auto Rank&gt; <br />
+requires (std::is_floating_point_v&lt;ValueType&gt;)</td></tr>
+<tr class="memitem:gaafdaecdb928dea42c85ebda236952497 template"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="group__av__factories.html#gaafdaecdb928dea42c85ebda236952497">nda::rand</a> (std::array&lt; Int, Rank &gt; const &amp;shape, <a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;bounds)</td></tr>
+<tr class="memdesc:gaafdaecdb928dea42c85ebda236952497"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make a real array of the given shape and initialize it with random values from the uniform distribution over an interval.  <br /></td></tr>
+<tr class="memitem:ga7575119bdc66141034fef32ad0f1b663" id="r_ga7575119bdc66141034fef32ad0f1b663"><td class="memTemplParams" colspan="2">template&lt;typename ValueType, std::integral Int, auto Rank&gt; <br />
+requires (<a class="el" href="group__utils__type__traits.html#ga1a3e755a22503182b586c887561a2517">nda::is_complex_v</a>&lt;ValueType&gt;)</td></tr>
+<tr class="memitem:ga7575119bdc66141034fef32ad0f1b663 template"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="group__av__factories.html#ga7575119bdc66141034fef32ad0f1b663">nda::rand</a> (std::array&lt; Int, Rank &gt; const &amp;shape, <a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;re, <a class="el" href="structnda_1_1rng_1_1interval.html">rng::interval</a>&lt; <a class="el" href="group__utils__type__traits.html#gac047ad7a02993160c1bbb9516b8477b7">remove_complex_t</a>&lt; ValueType &gt; &gt; const &amp;im)</td></tr>
+<tr class="memdesc:ga7575119bdc66141034fef32ad0f1b663"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make a complex array of the given shape and initialize its real and imaginary parts with random values from the uniform distributions over two intervals.  <br /></td></tr>
 <tr class="memitem:ga21ed59f95217d512e116f5558676f8e7" id="r_ga21ed59f95217d512e116f5558676f8e7"><td class="memTemplParams" colspan="2">template&lt;typename A&gt; <br />
 requires (<a class="el" href="group__av__utils.html#gad19aaebe79b6d698a818828217032489">is_regular_or_view_v</a>&lt;A&gt;)</td></tr>
 <tr class="memitem:ga21ed59f95217d512e116f5558676f8e7 template"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="group__av__factories.html#ga21ed59f95217d512e116f5558676f8e7">nda::resize_or_check_if_view</a> (A &amp;a, std::array&lt; long, A::rank &gt; const &amp;sha)</td></tr>

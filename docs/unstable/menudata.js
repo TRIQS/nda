@@ -77,6 +77,12 @@ var menudata={children:[
 {text:"Mathematical functions",url:"group__av__math.html",children:[
 {text:"expr_call",url:"structnda_1_1expr__call.html"},
 {text:"mapped",url:"structnda_1_1mapped.html"}]},
+{text:"Random numbers",url:"group__av__random.html",children:[
+{text:"Engine",url:"conceptnda_1_1rng_1_1_engine.html"},
+{text:"Distribution",url:"conceptnda_1_1rng_1_1_distribution.html"},
+{text:"generator_adapter",url:"classnda_1_1rng_1_1generator__adapter.html"},
+{text:"interval",url:"structnda_1_1rng_1_1interval.html"},
+{text:"uniform_distribution",url:"classnda_1_1rng_1_1uniform__distribution.html"}]},
 {text:"Symmetries",url:"group__av__sym.html",children:[
 {text:"NdaSymmetry",url:"conceptnda_1_1_nda_symmetry.html"},
 {text:"NdaInitFunc",url:"conceptnda_1_1_nda_init_func.html"},
