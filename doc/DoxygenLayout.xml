@@ -63,6 +63,13 @@
           <tab type="user" url="@ref nda::expr_call" title="expr_call"/>
           <tab type="user" url="@ref nda::mapped" title="mapped"/>
         </tab>
+        <tab type="usergroup" url="@ref av_random" title="Random numbers">
+          <tab type="user" url="@ref nda::rng::Engine" title="Engine"/>
+          <tab type="user" url="@ref nda::rng::Distribution" title="Distribution"/>
+          <tab type="user" url="@ref nda::rng::generator_adapter" title="generator_adapter"/>
+          <tab type="user" url="@ref nda::rng::interval" title="interval"/>
+          <tab type="user" url="@ref nda::rng::uniform_distribution" title="uniform_distribution"/>
+        </tab>
         <tab type="usergroup" url="@ref av_sym" title="Symmetries">
           <tab type="user" url="@ref nda::NdaSymmetry" title="NdaSymmetry"/>
           <tab type="user" url="@ref nda::NdaInitFunc" title="NdaInitFunc"/>

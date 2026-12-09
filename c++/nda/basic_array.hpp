@@ -27,6 +27,7 @@
 #include "./mem/fill.hpp"
 #include "./mem/memcpy.hpp"
 #include "./mem/policies.hpp"
+#include "./random.hpp"
 #include "./stdutil/array.hpp"
 #include "./traits.hpp"
 
@@ -37,7 +38,6 @@
 #include <exception>
 #include <initializer_list>
 #include <iostream>
-#include <random>
 #include <ranges>
 #include <type_traits>
 #include <utility>
@@ -434,7 +434,8 @@ namespace nda {
      * @brief Make a random-initialized array with the given shape.
      *
      * @details The random values are taken from a uniform distribution over [0, 1). For a complex array, both real and
-     * imaginary parts are initialized with random values.
+     * imaginary parts are initialized with random values, the real part first. The values are drawn in memory storage
+     * order.
      *
      * @tparam Int Integer type.
      * @param shape Shape of the array.
@@ -444,16 +445,50 @@ namespace nda {
     static basic_array rand(std::array<Int, Rank> const &shape)
       requires(std::is_floating_point_v<ValueType> or nda::is_complex_v<ValueType>)
     {
-      auto static gen = std::mt19937_64{};
-      auto res        = basic_array{shape};
-      if constexpr (nda::is_complex_v<ValueType>) {
-        auto static dist = std::uniform_real_distribution<typename ValueType::value_type>(0.0, 1.0);
-        using namespace std::complex_literals;
-        for (auto &x : res) x = dist(gen) + 1i * dist(gen);
-      } else {
-        auto static dist = std::uniform_real_distribution<ValueType>(0.0, 1.0);
-        for (auto &x : res) x = dist(gen);
-      }
+      auto res = basic_array{shape};
+      nda::rng::global_generator().fill(nda::flatten(res));
+      return res;
+    }
+
+    /**
+     * @brief Make a real array with the given shape and initialize it with random values from an interval.
+     *
+     * @details The random values are taken from a uniform distribution over [interval::min(), interval::max()) and are
+     * drawn in memory storage order.
+     *
+     * @tparam Int Integer type.
+     * @param shape Shape of the array.
+     * @param bounds nda::rng::interval to draw from.
+     * @return Random-initialized array.
+     */
+    template <std::integral Int = long>
+    static basic_array rand(std::array<Int, Rank> const &shape, rng::interval<remove_complex_t<ValueType>> const &bounds)
+      requires(std::is_floating_point_v<ValueType>)
+    {
+      auto res = basic_array{shape};
+      nda::rng::global_generator().fill(nda::flatten(res), bounds);
+      return res;
+    }
+
+    /**
+     * @brief Make a complex array with the given shape and initialize it with random values from two intervals.
+     *
+     * @details The real and imaginary parts are taken from uniform distributions over [interval::min(), interval::max())
+     * of their interval, the real part first. The values are drawn in memory storage order.
+     *
+     * @tparam Int Integer type.
+     * @param shape Shape of the array.
+     * @param re nda::rng::interval of the real part.
+     * @param im nda::rng::interval of the imaginary part.
+     * @return Random-initialized array.
+     */
+    template <std::integral Int = long>
+    static basic_array rand(std::array<Int, Rank> const &shape, rng::interval<remove_complex_t<ValueType>> const &re,
+                            rng::interval<remove_complex_t<ValueType>> const &im)
+      requires(nda::is_complex_v<ValueType>)
+    {
+      auto res = basic_array{shape};
+      nda::rng::global_generator().fill(nda::flatten(res), re, im);
       return res;
     }
 
@@ -461,7 +496,8 @@ namespace nda {
      * @brief Make a random-initialized array with the given dimensions.
      *
      * @details The random values are taken from a uniform distribution over [0, 1). For a complex array, both real and
-     * imaginary parts are initialized with random values.
+     * imaginary parts are initialized with random values, the real part first. The values are drawn in memory storage
+     * order.
      *
      * @tparam Ints Integer types.
      * @param is Extent (number of elements) along each dimension.

@@ -45,6 +45,7 @@ exceptions).
 - @ref av_mpi allows us to broadcast, scatter, gather and reduce arrays and views across/over multiple processes using
 MPI.
 - Various @ref av_math are implemented for arrays and views. They are all evaluated lazily (with few exceptions).
+- @ref av_random provide a seedable random number generator to draw single values and to fill arrays and views.
 - @ref av_sym contain tools to use and detect symmetries in nda::Array objects.
 - @ref av_types provide convenient aliases for the most common array and view types.
 

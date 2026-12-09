@@ -15,6 +15,7 @@
 #include "./exceptions.hpp"
 #include "./layout/for_each.hpp"
 #include "./mem/address_space.hpp"
+#include "./random.hpp"
 #include "./traits.hpp"
 
 #include <itertools/itertools.hpp>
@@ -22,7 +23,6 @@
 #include <array>
 #include <concepts>
 #include <optional>
-#include <random>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -159,6 +159,48 @@ namespace nda {
     } else {
       return array<ValueType, Rank>::rand(shape);
     }
+  }
+
+  /**
+   * @brief Make a real array of the given shape and initialize it with random values from the uniform distribution
+   * over an interval.
+   *
+   * @details For a more specific array type consider using nda::basic_array::rand.
+   *
+   * @tparam ValueType Value type of the array, a floating point type.
+   * @tparam Int Integer type.
+   * @tparam Rank Rank of the array.
+   * @param shape Shape of the array.
+   * @param bounds nda::rng::interval to draw from.
+   * @return Random-initialized nda::array.
+   */
+  template <typename ValueType = double, std::integral Int, auto Rank>
+  auto rand(std::array<Int, Rank> const &shape, rng::interval<remove_complex_t<ValueType>> const &bounds)
+    requires(std::is_floating_point_v<ValueType>)
+  {
+    return array<ValueType, Rank>::rand(shape, bounds);
+  }
+
+  /**
+   * @brief Make a complex array of the given shape and initialize its real and imaginary parts with random values from
+   * the uniform distributions over two intervals.
+   *
+   * @details For a more specific array type consider using nda::basic_array::rand.
+   *
+   * @tparam ValueType Value type of the array, a complex type.
+   * @tparam Int Integer type.
+   * @tparam Rank Rank of the array.
+   * @param shape Shape of the array.
+   * @param re nda::rng::interval of the real part.
+   * @param im nda::rng::interval of the imaginary part.
+   * @return Random-initialized nda::array.
+   */
+  template <typename ValueType, std::integral Int, auto Rank>
+  auto rand(std::array<Int, Rank> const &shape, rng::interval<remove_complex_t<ValueType>> const &re,
+            rng::interval<remove_complex_t<ValueType>> const &im)
+    requires(nda::is_complex_v<ValueType>)
+  {
+    return array<ValueType, Rank>::rand(shape, re, im);
   }
 
   /**
