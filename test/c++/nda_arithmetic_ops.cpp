@@ -40,14 +40,15 @@ auto matrix_vector_multiplication(const A &a, const B &b) {
 struct NDAArithmeticOps : public ::testing::Test {
   protected:
   NDAArithmeticOps() {
-    A_d      = nda::array<double, 3>::rand(arr_shape) - 0.5;
-    A_c      = nda::array<std::complex<double>, 3>::rand(arr_shape) - std::complex<double>{0.5, 0.5};
-    M_d_sq   = nda::matrix<double>::rand(mat_sq_shape[0], mat_sq_shape[1]) - 0.5;
-    M_c_sq   = nda::matrix<std::complex<double>>::rand(mat_sq_shape[0], mat_sq_shape[1]) - std::complex<double>{0.5, 0.5};
-    M_d_rect = nda::matrix<double>::rand(mat_rect_shape[0], mat_rect_shape[1]) - 0.5;
-    M_c_rect = nda::matrix<std::complex<double>>::rand(mat_rect_shape[0], mat_rect_shape[1]) - std::complex<double>{0.5, 0.5};
-    V_d      = nda::vector<double>::rand(vec_shape[0]) - 0.5;
-    V_c      = nda::vector<std::complex<double>>::rand(vec_shape[0]) - std::complex<double>{0.5, 0.5};
+    auto const r = nda::rng::interval{-0.5, 0.5};
+    A_d          = nda::array<double, 3>::rand(arr_shape, r);
+    A_c          = nda::array<std::complex<double>, 3>::rand(arr_shape, r, r);
+    M_d_sq       = nda::matrix<double>::rand(mat_sq_shape, r);
+    M_c_sq       = nda::matrix<std::complex<double>>::rand(mat_sq_shape, r, r);
+    M_d_rect     = nda::matrix<double>::rand(mat_rect_shape, r);
+    M_c_rect     = nda::matrix<std::complex<double>>::rand(mat_rect_shape, r, r);
+    V_d          = nda::vector<double>::rand(vec_shape, r);
+    V_c          = nda::vector<std::complex<double>>::rand(vec_shape, r, r);
   }
 
   std::array<long, 3> arr_shape{2, 3, 4};

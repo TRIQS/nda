@@ -17,8 +17,9 @@
 struct NDAMathFunction : public ::testing::Test {
   protected:
   NDAMathFunction() {
-    A_d = nda::array<double, 3>::rand(shape) - 0.5;
-    A_c = nda::array<std::complex<double>, 3>::rand(shape) - std::complex<double>{0.5, 0.5};
+    auto const r = nda::rng::interval{-0.5, 0.5};
+    A_d          = nda::array<double, 3>::rand(shape, r);
+    A_c          = nda::array<std::complex<double>, 3>::rand(shape, r, r);
   }
 
   std::array<long, 3> shape{2, 3, 4};
@@ -121,11 +122,12 @@ TEST_F(NDAMathFunction, Dagger) {
   using mat_d = nda::array<double, 2>;
   using mat_c = nda::array<std::complex<double>, 2>;
 
-  auto size = 5;
-  mat_d M_d = nda::array<double, 2>::rand(size, size) - 0.5;
-  mat_c M_c = nda::array<std::complex<double>, 2>::rand(size, size) - std::complex<double>{0.5, 0.5};
-  auto B_d  = nda::dagger(M_d);
-  auto B_c  = nda::dagger(M_c);
+  auto size    = 5;
+  auto const r = nda::rng::interval{-0.5, 0.5};
+  mat_d M_d    = mat_d::rand({size, size}, r);
+  mat_c M_c    = mat_c::rand({size, size}, r, r);
+  auto B_d     = nda::dagger(M_d);
+  auto B_c     = nda::dagger(M_c);
   for (int i = 0; i < size; ++i) {
     for (int j = 0; j < size; ++j) {
       EXPECT_EQ(B_d(i, j), M_d(j, i));

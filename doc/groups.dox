@@ -179,6 +179,19 @@
  */
 
 /**
+ * @defgroup av_random Random numbers
+ * @ingroup arrays_views
+ * @brief Seedable random number generation for arrays and views.
+ *
+ * @details nda::rng::generator_adapter owns a random number engine, draws single values and fills 1-dimensional arrays
+ * and views, either from an nda::rng::uniform_distribution over an nda::rng::interval or from any other distribution.
+ * The uniform values only depend on the engine and are therefore the same with every standard library.
+ *
+ * nda::rand draws from nda::rng::global_generator, which can be reseeded, e.g.
+ * `nda::rng::global_generator().seed(42)`.
+ */
+
+/**
  * @defgroup av_sym Symmetries
  * @ingroup arrays_views
  * @brief Tools to use and detect symmetries in nda::Array objects.

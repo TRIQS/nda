@@ -61,6 +61,9 @@ Find below an itemized list of changes in this release.
 * Add `EXPECT_ARRAY_REL_NEAR` for relative array comparison to nda/gtest_tools.hpp
 * Free the `blk_T_t` node in the nda::mem::handle_heap shared_ptr deleter
 * Add a `.gitattributes` file
+* Add the `nda::rng` namespace in nda/random.hpp with nda::rng::generator_adapter, nda::rng::uniform_distribution and nda::rng::interval to draw single values and fill arrays reproducibly across standard library implementations
+* Draw nda::rand from the seedable nda::rng::global_generator, e.g. `nda::rng::global_generator().seed(42)`. All value types now share this one generator and the values returned by nda::rand differ from previous versions
+* Add overloads of nda::rand and nda::basic_array::rand that take a shape and an nda::rng::interval (two for complex value types), e.g. `nda::rand(shape, nda::rng::interval{-0.5, 0.5})`
 
 ### tensor
 * Add a new `nda::tensor` subsystem (`c++/nda/tensor/`) with generic tensor operations: assign, add, contract, dot, elementwise (binary), elementwise trinary, set, scale and reduce

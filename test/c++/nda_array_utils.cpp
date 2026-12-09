@@ -13,7 +13,7 @@
 struct NDAArrayUtilities : public ::testing::Test {
   protected:
   NDAArrayUtilities() {
-    A_d = nda::array<double, 3>::rand(arr_shape) - 0.5;
+    A_d = nda::array<double, 3>::rand(arr_shape, {-0.5, 0.5});
     M_l = nda::matrix<long>::ones(mat_shape);
     V_c = nda::vector<std::complex<double>>::rand(vec_shape);
   }
