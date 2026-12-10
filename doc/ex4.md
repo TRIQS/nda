@@ -473,6 +473,163 @@ D_flat = [0,1,2,3,4,5,6,7,8,9,10,11]
 **nda** provides some more advanced transformations which are especially useful for higher-dimensional arrays/views.
 We refer the interested user to the @ref documentation.
 
+@section ex4_p10 Advanced indexing with index containers
+
+Besides the slicing arguments introduced above, the function call operator of arrays and views accepts containers of
+indices (see nda::IndexContainer). Any sized range of integers qualifies, e.g. a `std::vector<long>`, a
+`std::array<long, N>` or a 1-dimensional nda::array. The elements of the container select arbitrary positions along the
+corresponding dimension:
+
+```cpp
+// select the rows 3, 0 and 4 with an index container
+auto E = nda::array<int, 2>(5, 4);
+for (int i = 0; auto &x : E) x = i++;
+std::vector<long> rows    = {3, 0, 4};
+nda::array<int, 2> E_rows = E(rows, nda::range::all);
+std::cout << "E = " << E << std::endl;
+std::cout << "E_rows = " << E_rows << std::endl;
+```
+
+Output:
+
+```
+E =
+[[0,1,2,3]
+ [4,5,6,7]
+ [8,9,10,11]
+ [12,13,14,15]
+ [16,17,18,19]]
+E_rows =
+[[12,13,14,15]
+ [0,1,2,3]
+ [16,17,18,19]]
+```
+
+In contrast to a slice, the selected elements are in general not evenly spaced in memory. The function call therefore
+does not return a view but a lazy nda::expr_indexed object. It satisfies the nda::Array concept and can be used like any
+other lazy expression: it can be assigned to an array (as above), passed to nda::make_regular, written to a
+`std::ostream` or combined with other arrays in arithmetic expressions. The expression stores a copy of the index
+containers but only a view of the array data.
+
+Several dimensions can be indexed at once. The result then contains all combinations of the indices:
+
+```cpp
+// index both dimensions: E_rc(i, j) = E(rows[i], cols[j])
+std::vector<long> cols  = {1, 3};
+nda::array<int, 2> E_rc = E(rows, cols);
+std::cout << "E_rc = " << E_rc << std::endl;
+```
+
+Output:
+
+```
+E_rc =
+[[13,15]
+ [1,3]
+ [17,19]]
+```
+
+Index containers can be mixed with all other arguments, i.e. `nda::range`, `nda::range::all`, nda::ellipsis and single
+indices. When the shape of the result is determined, an index container behaves like `nda::range::all`. Single indices
+have to be of an nda::IndexType, i.e. an integral type other than `bool` and the character types. If bounds checking is
+enabled (`NDA_ENFORCE_BOUNDCHECK`), the indices in the containers are checked against the extents of the array when the
+expression is created.
+
+Assigning to an nda::expr_indexed writes to the selected elements of the underlying array. The right hand side can be a
+scalar, an array or an expression of the same shape:
+
+```cpp
+// assign to the selected elements
+E(rows, cols) = -1;
+std::cout << "E = " << E << std::endl;
+```
+
+Output:
+
+```
+E =
+[[0,-1,2,-1]
+ [4,5,6,7]
+ [8,9,10,11]
+ [12,-1,14,-1]
+ [16,-1,18,-1]]
+```
+
+> **Note**: The assignment loops over the indexed dimensions only and assigns the remaining dimensions block-wise as
+> views. Right hand sides that cannot be sliced in this way, e.g. an nda::array_adapter or a matrix expression with a
+> scalar operand, are assigned element by element. As for nda::matrix, a scalar assigned to an expression with matrix
+> algebra goes to the diagonal of the selected block and all other selected elements are set to zero.
+
+The expression can be sliced with the same arguments as a view. A range on an indexed dimension selects a subset of the
+index container. A single index removes the dimension and, on an indexed dimension, it is first looked up in the
+container. As soon as no index container remains, the result is an ordinary view:
+
+```cpp
+// slice the lazy expression: a single index on the indexed dimension is looked up in the container
+auto E_x  = E(rows, nda::range::all);
+auto E_x1 = E_x(1, nda::range::all);
+std::cout << "E_x1 = " << E_x1 << std::endl;
+nda::array<int, 1> E_x2 = E_x(nda::range::all, 2);
+std::cout << "E_x2 = " << E_x2 << std::endl;
+```
+
+Output:
+
+```
+E_x1 = [0,-1,2,-1]
+E_x2 = [14,2,18]
+```
+
+`E_x1` is a view of the row `rows[1] = 0` of `E`. `E_x2` is still a lazy expression (column 2 of the selected rows) and
+is therefore copied into an array before it is printed.
+
+For arrays and views, the expression only refers to the data, i.e. the array has to outlive the expression. When a
+temporary array is indexed, the expression takes over its memory instead. For arrays with heap storage no copy is made:
+the storage is shared between the temporary and the expression (see nda::shared), and views with this shared ownership
+can be sliced and copied like any other view. Only for arrays with stack or SSO storage, the sliced data is copied into
+the expression. Such an expression cannot be sliced while it is a temporary, since the result would refer to the
+temporary: store it in a variable first. A temporary expression over shared storage can be sliced, but single elements
+are returned by value instead of by reference.
+
+```cpp
+// index a temporary array: the expression takes over its memory
+auto E_tmp = nda::array<int, 2>(E)(rows, cols);
+std::cout << "E_tmp = " << E_tmp << std::endl;
+```
+
+Output:
+
+```
+E_tmp =
+[[-1,-1]
+ [-1,-1]
+ [-1,-1]]
+```
+
+If an array, a view or an nda::expr_indexed on the right hand side shares memory with the assigned elements, it is
+evaluated into a temporary array first. An array can therefore be permuted in place:
+
+```cpp
+// the right hand side is evaluated first, so an array can be permuted in place
+std::vector<long> perm = {4, 3, 2, 1, 0};
+E                      = E(perm, nda::range::all);
+std::cout << "E = " << E << std::endl;
+```
+
+Output:
+
+```
+E =
+[[16,-1,18,-1]
+ [12,-1,14,-1]
+ [8,9,10,11]
+ [4,5,6,7]
+ [0,-1,2,-1]]
+```
+
+Other lazy expressions are not checked for aliasing: `E = 2 * E(perm, nda::range::all)` reads elements that have already
+been overwritten. Evaluate such a right hand side explicitly, e.g. with nda::make_regular.
+
 @section ex4_full Full source
 
 The complete, compilable source for this example:

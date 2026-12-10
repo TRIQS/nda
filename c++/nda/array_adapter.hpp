@@ -64,16 +64,15 @@ namespace nda {
     [[nodiscard]] long size() const { return stdutil::product(myshape); }
 
     /**
-     * @brief Function call operator simply forwards the arguments to the callable object.
+     * @brief Function call operator converts the arguments to `long` and forwards them to the callable object.
      *
-     * @tparam Ints Integer types (convertible to long).
-     * @param i0 First argument.
-     * @param is Rest of the arguments.
+     * @tparam Ints nda::IndexType types.
+     * @param is Arguments.
      */
-    template <typename... Ints>
-    auto operator()(long i0, Ints... is) const {
-      static_assert((std::is_convertible_v<Ints, long> and ...), "Error in nda::array_adapter: Arguments must be convertible to long");
-      return f(i0, is...);
+    template <IndexType... Ints>
+      requires(sizeof...(Ints) > 0)
+    auto operator()(Ints... is) const {
+      return f(static_cast<long>(is)...);
     }
   };
 
