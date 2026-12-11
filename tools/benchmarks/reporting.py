@@ -114,6 +114,8 @@ def _render(results, omit):
     ci = results['ci']
 
     def label(side):
+        if side not in builds:  # the comparison failed before this build was described
+            return ci[f'{side}_branch'] or 'unknown'
         link = _commit_link(REPOSITORY, builds[side]['provenance']['commit'])
         return common.side_label(results, side, f'PR #{ci["pr"]}, {link}' if side == 'candidate' and ci['pr'] else link)
 
@@ -128,11 +130,14 @@ def _render(results, omit):
     overall = (f'geometric mean {_speedup_words(statistics.geometric_mean(c["speedup"] for c in measured), floor)}'
                if measured else 'no measured cases')
     L += [f'**{len(by_status["regression"])} regressions, {len(by_status["improvement"])} improvements, '
-          f'{len(by_status["unchanged"])} unchanged, {len(by_status["too_noisy"])} too noisy** out of {len(cases)} cases; '
+          f'{len(by_status["unchanged"])} unchanged, {len(by_status["too_noisy"])} too noisy** out of {len(measured)} measured cases; '
           f'{overall}.', '']
     if by_status['incomplete']:
         L += [f'{len(by_status["incomplete"])} cases incomplete (a launch failed; see output.log).', '']
     L += only
+    if ahead := results.get('baseline_commits_ahead'):
+        L += [f'**The baseline has {ahead} commit(s) that the candidate does not contain**: what they change shows up below '
+              'with the sign reversed. Merging or rebasing onto the baseline removes it.', '']
     if differences := results['build_differences']:
         L += ['**The two sides were built differently**, so the speedups include the effect of these changes:', '']
         L += [f'- `{name}`: {detail}' for name, detail in differences.items()] + ['']
@@ -183,10 +188,15 @@ def _render(results, omit):
     L += _details('How this was measured', method)
 
     machine = results['machine']
-    env = [f'- **Machine**: {machine["cpu_model"]}, {machine["sockets"]} socket(s) x {machine["cores_per_socket"]} cores x '
-           f'{machine["threads_per_core"]} threads, {_fmt_bytes(machine["ram_bytes"])} RAM, {machine["numa_nodes"]} NUMA node(s); '
-           f'L1d {_fmt_bytes(machine["l1d_cache_bytes"])}, L2 {_fmt_bytes(machine["l2_cache_bytes"])}, L3 {_fmt_bytes(machine["l3_cache_bytes"])}; '
-           f'{machine["system"]} {machine["release"]}.',
+    # lscpu does not report every field on every machine (a virtual machine may hide the caches)
+    topology = ' x '.join(f'{machine[key]} {unit}' for key, unit in (('sockets', 'socket(s)'), ('cores_per_socket', 'cores'),
+                                                                     ('threads_per_core', 'threads')) if key in machine)
+    numa = f'{machine["numa_nodes"]} NUMA node(s)' if 'numa_nodes' in machine else ''
+    caches = ', '.join(f'{name} {_fmt_bytes(machine[key])}' for name in ('L1d', 'L2', 'L3')
+                       if (key := f'{name.lower()}_cache_bytes') in machine)
+    hardware = ', '.join(filter(None, [machine.get('cpu_model', 'unknown CPU'), topology, f'{_fmt_bytes(machine["ram_bytes"])} RAM', numa]))
+    system = f'{machine["system"]} {machine["release"]}'
+    env = [f'- **Machine**: {"; ".join(filter(None, [hardware, caches, system]))}.',
            f'- **Microarchitecture**: `{machine["microarchitecture"]["name"]}`, `{machine["microarchitecture"]["level"]}`.',
            f'- **CPU frequency governor**: {", ".join(machine["scaling_governors"]) or "unknown"}.']
     # Shown once, for the candidate: the baseline differs only as listed under "built differently" above, and the

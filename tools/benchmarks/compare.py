@@ -60,6 +60,8 @@ def main(argv=None):
         for side, build in builds.items():
             results['builds'][side] = metadata.describe_build(build)
         results['build_differences'] = metadata.build_differences(results['builds']['baseline'], results['builds']['candidate'])
+        results['baseline_commits_ahead'] = metadata.baseline_commits_ahead(builds['candidate'], results['builds']['baseline'],
+                                                                             results['builds']['candidate'])
         binaries = {side: common.discover_cases(build / 'benchmarks/tracked', args.filter) for side, build in builds.items()}
         for status, side, other in (('added', 'candidate', 'baseline'), ('removed', 'baseline', 'candidate')):
             results['cases'] += [{'suite': suite, 'name': name, 'status': status}

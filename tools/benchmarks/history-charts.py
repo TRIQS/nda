@@ -186,7 +186,7 @@ def write_page(path, history, images):
     failed_note = f' ({failed} failed to build)' if failed else ''
     summary = (
         f"{len(commits)} commits{failed_note}, {len(images)} families; "
-        f"{machine['cpu_model']}; {settings['rounds']} launches per commit and case, {settings['min_time']} each. "
+        f"{machine.get('cpu_model', 'unknown CPU')}; {settings['rounds']} launches per commit and case, {settings['min_time']} each. "
         f"Speedups are baseline time / candidate time, median over the launches; a signal needs a change beyond "
         f"{settings['min_improvement_percent']:g}% at a one-sided false-positive rate of {100 * settings['alpha']:g}%; "
         f"a commit whose launches vary by more than {settings['max_noise_percent']:g}% (cv) is too noisy for a verdict."
@@ -199,7 +199,8 @@ def write_page(path, history, images):
             note += '; ' + '; '.join(f'{name}: {detail}' for name, detail in c['build_differences'].items())
         if c.get('error'):
             note += ': ' + c['error']
-        L.append(f"| {c['short']} | {c['date']} | {c['subject']} | {note} |")
+        subject = c['subject'].replace('|', '\\|')
+        L.append(f"| {c['short']} | {c['date']} | {subject} | {note} |")
     L.append('')
 
     steps = []

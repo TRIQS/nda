@@ -20,6 +20,8 @@ comments and never fail the build.
 
    - It records both builds (compiler, flags, commits, benchmark sources) and lists how
      they differ.
+   - It counts the baseline commits the candidate does not contain. The report warns
+     when there are any: their effect appears with the sign reversed.
    - It lists the cases in each build. A case found on only one side is reported as
      added or removed and is not timed.
    - It measures each case repeatedly on the same CPU core, alternating which build
@@ -67,10 +69,13 @@ The thresholds are constants at the top of `stats.py`. The launch timing (0.2 s 
 
 A failure marks the benchmark stage unstable and leaves the PR build result unchanged:
 
-- Either side fails to build: nothing is posted.
+- Either side fails to build: the comparison comment says that the comparison did not run.
 - No case exists in both builds: a "Comparison failed" comment is posted.
-- A launch fails: that case is marked `incomplete` and the comparison comment is posted,
-  but the charts are skipped. Look in `output.log` for the failing launch.
+- A launch fails: that case is marked `incomplete` and left out of the charts. Look in
+  `output.log` for the failing launch.
+
+A run without charts replaces an earlier charts comment with a note, so no comment shows
+the results of an earlier run.
 
 ## Running locally
 
@@ -96,7 +101,7 @@ Use `--help` on the Python scripts for filters, measurement rounds, and worker o
 
 [history.py](history.py) helps locate performance changes across a commit range,
 including both endpoints along the first-parent history. It builds each revision and
-caches the binaries in `/tmp/nda-history-benchmarks`; clear the cache after switching
+caches the binaries in `/tmp/nda-history-benchmarks-<uid>`; clear the cache after switching
 compilers. Timings and metadata go into `history.json`, and
 [history-charts.py](history-charts.py) automatically generates charts and `history.md`.
 

@@ -5,7 +5,7 @@
 
 Both ends are included; the commits are the first-parent chain from start to end. Each commit is built from
 its own tree with its own benchmark_tracked preset (a commit that fails to build, for instance one older than the
-preset, is a gap); the binaries are cached per commit in /tmp/nda-history-benchmarks. Each case is
+preset, is a gap); the binaries are cached per commit in /tmp/nda-history-benchmarks-<uid>. Each case is
 measured on one pinned core: a warm-up launch per commit, then --rounds rounds in which every commit is
 launched once, in alternating order. Per commit the median CPU time and the paired comparison with the
 previous measured commit go to history.json; history-charts.py draws them (needs matplotlib).
@@ -16,7 +16,9 @@ from concurrent.futures import ThreadPoolExecutor
 import importlib
 import json
 import math
+import os
 import shutil
+import stat
 import statistics
 import subprocess
 import sys
@@ -32,7 +34,15 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parent.parent
 # Built binaries and their build.json (metadata.describe_build) per commit, reused across runs. The key names neither
 # the compiler nor the build.json format, so delete the cache when switching compilers or changing describe_build.
-CACHE = Path('/tmp/nda-history-benchmarks')
+CACHE = Path(f'/tmp/nda-history-benchmarks-{os.getuid()}')
+
+
+def open_cache():
+    """Create CACHE for this user alone; its binaries get executed, so a directory someone else made is refused."""
+    CACHE.mkdir(mode=0o700, exist_ok=True)
+    status = CACHE.lstat()
+    if not stat.S_ISDIR(status.st_mode) or status.st_uid != os.getuid() or status.st_mode & 0o022:
+        sys.exit(f'{CACHE} is not a directory that only you can write to; remove it or check who made it')
 
 
 def commit_range(start, end):
@@ -135,12 +145,17 @@ def main(argv=None):
     if args.rounds < 2 or args.rounds % 2:
         parser.error('--rounds must be even and at least 2')
 
+    try:  # before the builds: pinning needs numactl
+        cpus = common.worker_cpus(args.workers, pin=not args.no_pin)
+    except ValueError as exc:
+        parser.error(str(exc))
     commits = commit_range(args.start, args.end)
     outdir = (args.outdir or Path('history-results') / f'{commits[0]["short"]}..{commits[-1]["short"]}').resolve()
     history_path = outdir / 'history.json'
     if history_path.exists():
         parser.error(f'{outdir} already holds a history; use a fresh --outdir')
     (outdir / 'builds').mkdir(parents=True, exist_ok=True)
+    open_cache()
     workdir = Path(tempfile.mkdtemp(prefix='nda-history-'))
     print(f'{len(commits)} commits, {commits[0]["short"]} .. {commits[-1]["short"]}; builds in {CACHE}', flush=True)
 
@@ -179,7 +194,7 @@ def main(argv=None):
     cases = sorted({key for found in binaries.values() for key in found})
     if not cases:
         sys.exit('No case matches the filter in any built commit')
-    cpus = common.worker_cpus(args.workers, pin=not args.no_pin)[:len(cases)]
+    cpus = cpus[:len(cases)]
     history['settings'].update(workers=len(cpus), cpus=cpus)
     print(f'{len(cases)} cases across {len(binaries)} commits on {len(cpus)} workers', flush=True)
     log = common.output_logger(outdir / 'output.log')

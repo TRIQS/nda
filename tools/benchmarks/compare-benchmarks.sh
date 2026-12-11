@@ -45,8 +45,6 @@ for side in candidate baseline; do
   sh "$WORKSPACE/tools/benchmarks/build-benchmarks.sh" "$root/$side-source" "$root/$side-build"
 done
 
-# Single-threaded measurements: the workers already measure one case per core in parallel.
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TBLIS_NUM_THREADS=1
 set --
 [ -z "${BENCHMARK_FILTER:-}" ] || set -- --filter "$BENCHMARK_FILTER"
 python3 "$WORKSPACE/tools/benchmarks/compare.py" \

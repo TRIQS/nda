@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import threading
 from pathlib import Path
@@ -13,6 +14,9 @@ MIN_TIME = '0.2s'      # each launch times its case for at least this long
 MIN_WARMUP_TIME = 0.1  # seconds of warm-up each launch runs and discards first
 NANOSECONDS = {"ns": 1, "us": 1000, "ms": 1_000_000, "s": 1_000_000_000}
 NS_PER_US = NANOSECONDS["us"]
+# Every launch is single-threaded: the workers measure one case per core, and the CPU time of a launch counts its
+# main thread only.
+SINGLE_THREAD = {name: '1' for name in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'TBLIS_NUM_THREADS')}
 SHORT_SHA = 10         # hex digits of a commit hash shown in logs, reports and chart titles
 
 
@@ -45,9 +49,12 @@ def discover_cases(bindir, pattern=None):
 
 
 def worker_cpus(count=None, *, pin=True):
-    """Select workers on distinct allowed physical cores, or return None entries for unpinned workers."""
+    """Select workers on distinct allowed physical cores, or return None entries for unpinned workers. Pinning
+    needs numactl: ValueError without it."""
     if not pin:
         return [None] * (count or len(os.sched_getaffinity(0)))
+    if shutil.which('numactl') is None:
+        raise ValueError('numactl not found: install it or pass --no-pin')
     cpus, cores = [], set()
     for cpu in sorted(os.sched_getaffinity(0)):
         core = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology/thread_siblings_list").read_text()
@@ -75,11 +82,14 @@ def measure(binary, name, cpu, log, label):
     pin = [] if cpu is None else ['numactl', f'--physcpubind={cpu}', '--localalloc']
     command = [*pin, str(binary), f'--benchmark_filter=^{re.escape(name)}$', f'--benchmark_min_time={MIN_TIME}',
                f'--benchmark_min_warmup_time={MIN_WARMUP_TIME:g}', '--benchmark_format=json']
-    process = subprocess.run(command, capture_output=True, text=True, errors='replace')
+    process = subprocess.run(command, capture_output=True, text=True, errors='replace', env=os.environ | SINGLE_THREAD)
     log(f'{binary.name}: {name}: {label}', f'Command: {shlex.join(command)}\n{process.stderr}{process.stdout}')
     if process.returncode:
         raise RuntimeError(f'{binary.name} {name} exited with {process.returncode}; see output.log')
-    row = json.loads(process.stdout)['benchmarks'][0]
+    try:
+        row = json.loads(process.stdout)['benchmarks'][0]
+    except (ValueError, LookupError) as exc:
+        raise RuntimeError(f'{binary.name} {name} printed no result; see output.log') from exc
     if row.get('error_occurred'):
         raise RuntimeError(f'{binary.name} {name} reported an error: {row.get("error_message")}')
     return row['cpu_time'] * NANOSECONDS[row['time_unit']]
@@ -101,14 +111,14 @@ def value_type_key(tag):
 def case_factors(suite, name):
     """Attributes parsed from a case's suite and name, e.g. ('ops_arithmetic', 'c128/A2_C_layout,S/mul/64')."""
     value_type, operands, op, size = name.split('/')
-    kinds = operands.split(',')
+    kinds = re.split(r',(?![^(]*\))', operands)  # the commas between operands, not those inside slice(...)
     return {
         'suite': suite.removeprefix('ops_'),  # arithmetic, mapped, math, reductions, tensor: the operation class
         'op': op,
         'value_type': value_type,
         'N': int(size),
         # short form for the chart titles, e.g. 'M2 sliced, M2 sliced'
-        'operands': operands.replace('_C_layout', '').replace('.slice(axis=0,start=0,step=2)', ' sliced').replace(',', ', '),
+        'operands': ', '.join(k.replace('_C_layout', '').replace('.slice(axis=0,start=0,step=2)', ' sliced') for k in kinds),
         'matrix': any(k.startswith(('M2', 'V1')) for k in kinds),
         'scalar': 'S' in kinds,
         'strided': 'slice' in operands,

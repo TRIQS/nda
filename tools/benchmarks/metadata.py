@@ -6,6 +6,7 @@ import os
 import platform
 import re
 import shlex
+import subprocess
 from pathlib import Path
 
 import archspec.cpu
@@ -26,15 +27,19 @@ def describe_cpu_ram() -> dict:
     # lscpu gives the model, topology and cache sizes, which matter for interpreting the results.
     wanted = {"Model name": ("cpu_model", str), "Socket(s)": ("sockets", int), "Core(s) per socket": ("cores_per_socket", int),
               "Thread(s) per core": ("threads_per_core", int), "NUMA node(s)": ("numa_nodes", int)}
-    for line in common.run(["lscpu"], env=os.environ | {'LC_ALL': 'C'}).splitlines():
-        key, _, value = line.partition(":")
-        if key.strip() in wanted:
-            field, cast = wanted[key.strip()]
-            info[field] = cast(value.strip())
-    # The summary above gives each cache level summed over all cores; --caches gives one instance.
-    for line in common.run(["lscpu", "--bytes", "--caches=NAME,ONE-SIZE"]).splitlines()[1:]:
-        name, size = line.split()
-        info[f"{name.lower()}_cache_bytes"] = int(size)
+    # A field lscpu does not report, or reports in another form, is left out.
+    try:
+        for line in common.run(["lscpu"], env=os.environ | {'LC_ALL': 'C'}).splitlines():
+            key, _, value = line.partition(":")
+            if key.strip() in wanted:
+                field, cast = wanted[key.strip()]
+                info[field] = cast(value.strip())
+        # The summary above gives each cache level summed over all cores; --caches gives one instance.
+        for line in common.run(["lscpu", "--bytes", "--caches=NAME,ONE-SIZE"]).splitlines()[1:]:
+            name, size = line.split()
+            info[f"{name.lower()}_cache_bytes"] = int(size)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
     # 'performance' keeps the clock up; without a cpufreq driver (a virtual machine) there is none to read.
     governors = (Path(f"/sys/devices/system/cpu/cpu{cpu}/cpufreq/scaling_governor") for cpu in os.sched_getaffinity(0))
     info["scaling_governors"] = sorted({path.read_text().strip() for path in governors if path.exists()})
@@ -113,6 +118,19 @@ def describe_build(build):
         'provenance': describe_provenance(source, build),
         'harness_files': harness_files(source),
     }
+
+
+def baseline_commits_ahead(candidate_build, baseline, candidate):
+    """The number of commits of the baseline build that the candidate build's commit does not contain, counted in the
+    candidate's repository; None when it cannot tell (a shallow repository, or one without the baseline commit)."""
+    source = read_cmake_cache(candidate_build)['CMAKE_HOME_DIRECTORY']
+    revisions = f"{candidate['provenance']['commit']}..{baseline['provenance']['commit']}"
+    try:
+        if common.run(['git', 'rev-parse', '--is-shallow-repository'], cwd=source) != 'false':
+            return None
+        return int(common.run(['git', 'rev-list', '--count', revisions], cwd=source))
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
 
 
 def _changed_keys(a, b):

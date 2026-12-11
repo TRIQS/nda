@@ -10,6 +10,7 @@ ALPHA = 0.001           # one-sided false-positive rate of each direction of the
 MIN_IMPROVEMENT = 5.0   # percent of the baseline mean a change must exceed, in either direction, to be signalled
 MAX_NOISE = 20.0        # percent: a side whose per-round coefficient of variation is larger is too noisy for a verdict
 OUTLIER_SIGMA = 10.0    # a round where either side is this many robust sigmas from its median is dropped
+MIN_RELATIVE_SE = 1e-12  # floor of the standard error of the per-round differences, relative to the baseline mean
 MAD_TO_SIGMA = 1.4826   # 1 / Phi^-1(0.75): scales the median absolute deviation to the standard deviation of normal data
 
 
@@ -46,7 +47,8 @@ def paired_t(baseline, candidate):
     rounds = len(differences)
     margin = MIN_IMPROVEMENT / 100 * statistics.mean(baseline)
     mean = statistics.mean(differences)
-    se = statistics.stdev(differences) / math.sqrt(rounds)
+    # The floor keeps t finite when every round shows the same difference.
+    se = max(statistics.stdev(differences) / math.sqrt(rounds), MIN_RELATIVE_SE * statistics.mean(baseline))
     t_faster = (mean - margin) / se
     t_slower = (-mean - margin) / se
     cutoff = stats.t.isf(ALPHA, rounds - 1)  # the (1 - ALPHA) quantile of Student's t with rounds - 1 degrees of freedom
