@@ -79,4 +79,10 @@ namespace nda::lapack::device {
   void ungqr(int m, int n, int k, std::complex<double> *a, int lda, std::complex<double> const *tau, std::complex<double> *work, int lwork,
              int &info);
 
+  // info_array is a device array of batch_size return codes.
+  void potrf_batch(char uplo, int n, float **a_array, int lda, int *info_array, int batch_size);
+  void potrf_batch(char uplo, int n, std::complex<float> **a_array, int lda, int *info_array, int batch_size);
+  void potrf_batch(char uplo, int n, double **a_array, int lda, int *info_array, int batch_size);
+  void potrf_batch(char uplo, int n, std::complex<double> **a_array, int lda, int *info_array, int batch_size);
+
 } // namespace nda::lapack::device

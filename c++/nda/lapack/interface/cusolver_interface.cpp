@@ -57,6 +57,12 @@ namespace nda::lapack::device {
   cuda_device_sync(synchronize, AS_STRING(X));                                                                                                       \
   info = *get_info_ptr();
 
+// Macro to check batched cusolver calls, which write their info array to device memory.
+#define CUSOLVER_CHECK_BATCH(X, ...)                                                                                                                 \
+  auto err = X(get_handle(), __VA_ARGS__);                                                                                                           \
+  if (err != CUSOLVER_STATUS_SUCCESS) { NDA_RUNTIME_ERROR << AS_STRING(X) << " failed with error code " << std::to_string(err); }                    \
+  cuda_device_sync(synchronize, AS_STRING(X));
+
   // Anonymous namespace for some file local helper functions.
   namespace {
 
@@ -260,6 +266,20 @@ namespace nda::lapack::device {
   void ungqr(int m, int n, int k, std::complex<double> *a, int lda, std::complex<double> const *tau, std::complex<double> *work, int lwork,
              int &info) {
     CUSOLVER_CHECK(cusolverDnZungqr, info, m, n, k, cucplx(a), lda, cucplx(tau), cucplx(work), lwork);
+  }
+
+  // potrf_batch
+  void potrf_batch(char uplo, int n, float **a_array, int lda, int *info_array, int batch_size) {
+    CUSOLVER_CHECK_BATCH(cusolverDnSpotrfBatched, get_cublas_fill_mode(uplo), n, a_array, lda, info_array, batch_size);
+  }
+  void potrf_batch(char uplo, int n, std::complex<float> **a_array, int lda, int *info_array, int batch_size) {
+    CUSOLVER_CHECK_BATCH(cusolverDnCpotrfBatched, get_cublas_fill_mode(uplo), n, cucplx(a_array), lda, info_array, batch_size);
+  }
+  void potrf_batch(char uplo, int n, double **a_array, int lda, int *info_array, int batch_size) {
+    CUSOLVER_CHECK_BATCH(cusolverDnDpotrfBatched, get_cublas_fill_mode(uplo), n, a_array, lda, info_array, batch_size);
+  }
+  void potrf_batch(char uplo, int n, std::complex<double> **a_array, int lda, int *info_array, int batch_size) {
+    CUSOLVER_CHECK_BATCH(cusolverDnZpotrfBatched, get_cublas_fill_mode(uplo), n, cucplx(a_array), lda, info_array, batch_size);
   }
 
 } // namespace nda::lapack::device
