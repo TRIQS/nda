@@ -190,16 +190,19 @@ catchError {
   parallel platforms
 
   if (currentBuild.currentResult == 'SUCCESS' && env.CHANGE_ID) {
-    timeout(time: 1, unit: 'HOURS') {
-      // The GCC image is ready after the build matrix; reserve a new node for benchmarks.
-      // Hyperthreading is disabled on the benchmark node, so each CPU is a distinct physical core.
-      runPod(tag: 'ubuntu-gcc', cpus: 24, memory: '64Gi', exclusive: true) {
-        checkout scm
-        withEnv(['BENCHMARK_WORKERS=20']) {
-          runBenchmarkComparison()
+    /* Waiting for the node, the checkout and the comments must not block a PR either. */
+    catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+      timeout(time: 1, unit: 'HOURS') {
+        // The GCC image is ready after the build matrix; reserve a new node for benchmarks.
+        // Hyperthreading is disabled on the benchmark node, so each CPU is a distinct physical core.
+        runPod(tag: 'ubuntu-gcc', cpus: 24, memory: '64Gi', exclusive: true) {
+          checkout scm
+          withEnv(['BENCHMARK_WORKERS=20']) {
+            runBenchmarkComparison()
+          }
+          if (fileExists('benchmark-results/comparison.md'))
+            postBenchmarkComment()
         }
-        if (fileExists('benchmark-results/comparison.md'))
-          postBenchmarkComment()
       }
     }
   }
