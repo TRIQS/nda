@@ -122,8 +122,13 @@ def runBenchmarkComparison = {
        benchmarks, say) marks the stage unstable and leaves the build result alone. */
     catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
       try {
-        sh 'sh tools/benchmarks/compare-benchmarks.sh'
-        sh 'python3 tools/benchmarks/charts.py benchmark-results'
+        try {
+          sh 'sh tools/benchmarks/compare-benchmarks.sh'
+        } finally {
+          /* A comparison with failed launches still has measured cases to draw. */
+          if (fileExists('benchmark-results/comparison.json'))
+            sh 'python3 tools/benchmarks/charts.py benchmark-results'
+        }
       } finally {
         archiveArtifacts artifacts: 'benchmark-results/**', allowEmptyArchive: true
       }
@@ -132,15 +137,23 @@ def runBenchmarkComparison = {
 }
 
 /* Post comparison.md and charts.md (if drawn) as two PR comments, edited on later runs.
-   The images live on refs/benchmarks/pr-<n> (latest run only), as finufft's plots do. */
+   The images live on refs/benchmarks/pr-<n> (latest run only), as finufft's plots do.
+   A run without a report or without charts says so, so that no comment shows an earlier run. */
 def postBenchmarkComment = {
   stage('benchmark comment') {
     withCredentials([usernamePassword(credentialsId: 'github-jenkins',
                                       usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+      if (!fileExists('benchmark-results/comparison.md'))
+        writeFile file: 'benchmark-results/comparison.md',
+                  text: "## Benchmark comparison\n\n**The comparison did not run** (did both sides build?); see ${env.BUILD_URL}console.\n"
       sh 'sh tools/benchmarks/post-comment.sh comparison benchmark-results/comparison.md'
       if (fileExists('benchmark-results/charts.md')) {
         sh 'sh tools/benchmarks/push-charts.sh benchmark-results'
         sh 'sh tools/benchmarks/post-comment.sh charts benchmark-results/charts.md'
+      } else {
+        writeFile file: 'benchmark-results/charts.md',
+                  text: "## Benchmark charts\n\nNo charts were drawn for the latest run; see the comparison comment.\n"
+        sh 'sh tools/benchmarks/post-comment.sh charts benchmark-results/charts.md --edit-only'
       }
     }
   }
@@ -200,8 +213,7 @@ catchError {
           withEnv(['BENCHMARK_WORKERS=20']) {
             runBenchmarkComparison()
           }
-          if (fileExists('benchmark-results/comparison.md'))
-            postBenchmarkComment()
+          postBenchmarkComment()
         }
       }
     }
