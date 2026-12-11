@@ -53,6 +53,22 @@ namespace nda::bench {
     }
   }
 
+  // Tag used in the benchmark name; the Python tools shorten "_C_layout" away in titles.
+  template <typename Layout>
+  consteval std::string_view layout_tag() {
+    if constexpr (std::same_as<Layout, nda::C_layout>) {
+      return "C_layout";
+    } else if constexpr (std::same_as<Layout, nda::F_layout>) {
+      return "F_layout";
+    } else if constexpr (std::same_as<Layout, nda::C_stride_layout>) {
+      return "C_stride_layout";
+    } else if constexpr (std::same_as<Layout, nda::F_stride_layout>) {
+      return "F_stride_layout";
+    } else {
+      return "Unknown";
+    }
+  }
+
   // Inputs are drawn from nda::rng::global_generator(). Real values come from [Lower, Upper); complex values take their
   // real part from [Lower, Upper) and their imaginary part from [0, Upper - Lower).
   template <typename ValueType, auto Lower, auto Upper>
@@ -76,6 +92,8 @@ namespace nda::bench {
 
     static_assert(Rank > 0, "Input rank must be positive");
     static_assert(is_array or is_matrix or is_vector, "Input must be an array ('A'), a rank-2 matrix ('M'), or a rank-1 vector ('V')");
+    static_assert(nda::is_any_of<Layout, nda::C_layout, nda::F_layout, nda::C_stride_layout, nda::F_stride_layout>,
+                  "Input layout must be one of the four named layout policies");
 
     static constexpr std::string_view name = is_matrix ? "M" : is_vector ? "V" : "A";
 
@@ -83,7 +101,7 @@ namespace nda::bench {
     using input_type = nda::basic_array<ValueType, Rank, Layout, Algebra, nda::heap<>>;
 
     static std::string id() {
-      return std::string(name) + std::to_string(Rank) + "_" + std::string(Layout::to_string());
+      return std::string(name) + std::to_string(Rank) + "_" + std::string(layout_tag<Layout>());
     }
 
     static std::int64_t input_size(std::int64_t N) {

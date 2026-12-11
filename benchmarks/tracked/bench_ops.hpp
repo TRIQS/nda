@@ -11,6 +11,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <set>
+#include <stdexcept>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -56,6 +58,12 @@ namespace nda::bench {
       }
     }
   };
+
+  // Input ids leave out the value range, so two registrations can share a name; the tools select cases by name.
+  inline void claim_case_name(std::string const &name) {
+    static std::set<std::string> names;
+    if (not names.insert(name).second) { throw std::logic_error("Duplicate benchmark name: " + name); }
+  }
 
   // Runs one operation for one value type and an ordered list of input descriptors.
   //
@@ -111,6 +119,10 @@ namespace nda::bench {
     // input_data_type owns the data; benchmark_arguments_type holds references or slice views passed to the computation.
     using input_data_type = std::tuple<typename Inputs::template input_type<ValueType>...>;
     using benchmark_arguments_type = std::tuple<argument_type<Inputs>...>;
+
+    // Scalars report input_size 0, so the size sweep of custom_range needs an array to end.
+    static constexpr bool has_array_input = (nda::Array<std::remove_cvref_t<argument_type<Inputs>>> or ...);
+    static_assert(has_array_input, "A benchmark needs at least one array input");
 
     benchmark::State &state; //NOLINT
     input_data_type input_data;
@@ -212,6 +224,7 @@ namespace nda::bench {
         std::string shapes;
         ((shapes += (shapes.empty() ? "" : ",") + Inputs::id()), ...);
         auto name = std::string(type_tag<ValueType>()) + "/" + shapes + "/" + op_name;
+        claim_case_name(name);
         benchmark::RegisterBenchmark(name,
                                      [](benchmark::State &state) {
                                        benchmark_runner runner{state};
