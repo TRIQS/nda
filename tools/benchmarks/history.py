@@ -62,9 +62,11 @@ def build(commit, cache_dir, workdir, log_path):
     with log_path.open('w') as log:
         status = subprocess.run(['sh', str(TOOLS / 'build-benchmarks.sh'), str(source), str(build_dir)],
                                 stdout=log, stderr=subprocess.STDOUT).returncode
-    binaries = common.find_binaries(build_dir / 'benchmarks/tracked') if not status else []
-    if status or not binaries:
-        raise RuntimeError(f'exit code {status}' if status else 'no benchmark binaries were built')
+    if status:
+        raise RuntimeError(f'exit code {status}')
+    binaries = common.find_binaries(build_dir / 'benchmarks/tracked')
+    if not binaries:
+        raise RuntimeError('no benchmark binaries were built')
     description = metadata.describe_build(build_dir)
     shutil.rmtree(cache_dir, ignore_errors=True)  # a half-written entry left by an interrupted run
     (cache_dir / 'bin').mkdir(parents=True)
@@ -135,7 +137,8 @@ def main(argv=None):
 
     commits = commit_range(args.start, args.end)
     outdir = (args.outdir or Path('history-results') / f'{commits[0]["short"]}..{commits[-1]["short"]}').resolve()
-    if (outdir / 'history.json').exists():
+    history_path = outdir / 'history.json'
+    if history_path.exists():
         parser.error(f'{outdir} already holds a history; use a fresh --outdir')
     (outdir / 'builds').mkdir(parents=True, exist_ok=True)
     workdir = Path(tempfile.mkdtemp(prefix='nda-history-'))
@@ -143,7 +146,6 @@ def main(argv=None):
 
     history = metadata.create_metadata(rounds=args.rounds, filter=args.filter)
     history.update(range={'start': commits[0]['sha'], 'end': commits[-1]['sha']}, commits=commits, cases=[])
-    history_path = outdir / 'history.json'
 
     binaries = {}  # {sha: {(suite, name): binary}} for the built commits, in range order
     for commit in commits:
@@ -163,7 +165,7 @@ def main(argv=None):
         commit['build'] = 'cached' if cached else 'built'
         history['builds'][commit['sha']] = description
         binaries[commit['sha']] = cases
-        print(commit['build'] + ('' if cached else f' in {time.perf_counter() - started:.0f} s') + f', {len(binaries[commit["sha"]])} cases', flush=True)
+        print(commit['build'] + ('' if cached else f' in {time.perf_counter() - started:.0f} s') + f', {len(cases)} cases', flush=True)
     shutil.rmtree(workdir, ignore_errors=True)
     if not binaries:
         sys.exit('No commit could be built')

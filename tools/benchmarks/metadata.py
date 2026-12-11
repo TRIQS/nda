@@ -115,6 +115,11 @@ def describe_build(build):
     }
 
 
+def _changed_keys(a, b):
+    """The sorted keys of two dicts whose values differ, a key missing on one side included."""
+    return sorted(key for key in a.keys() | b.keys() if a.get(key) != b.get(key))
+
+
 def build_differences(baseline, candidate):
     """{what: how it differs} between two build descriptions. Each side builds its own benchmarks with its own
     benchmark_tracked preset and dependency pins, so a changed flag, benchmark source or dependency is part of what
@@ -128,12 +133,11 @@ def build_differences(baseline, candidate):
         if only_baseline or only_candidate:
             differences[key] = (f"only in baseline: {' '.join(only_baseline) or 'none'}; "
                                 f"only in candidate: {' '.join(only_candidate) or 'none'}")
-    files = baseline['harness_files'], candidate['harness_files']
-    if changed := sorted(f for f in files[0].keys() | files[1].keys() if files[0].get(f) != files[1].get(f)):
+    if changed := _changed_keys(baseline['harness_files'], candidate['harness_files']):
         differences['benchmark sources'] = 'changed: ' + ', '.join(changed)
     # A changed pin in deps/CMakeLists.txt, or a dependency only one side fetches.
     deps = [{name: dep['commit'] for name, dep in side['provenance']['dependencies'].items()} for side in (baseline, candidate)]
-    if changed := sorted(name for name in deps[0].keys() | deps[1].keys() if deps[0].get(name) != deps[1].get(name)):
+    if changed := _changed_keys(*deps):
         short = common.SHORT_SHA
         differences['dependencies'] = ', '.join(f"{name} {deps[0].get(name, 'none')[:short]} -> {deps[1].get(name, 'none')[:short]}"
                                                 for name in changed)

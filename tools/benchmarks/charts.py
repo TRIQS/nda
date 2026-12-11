@@ -140,11 +140,10 @@ def main(argv=None):
     def label(side):
         return common.side_label(results, side, results['builds'][side]['provenance']['commit'][:common.SHORT_SHA])
 
-    candidate, baseline = label('candidate'), label('baseline')
-    title = f'candidate {candidate} vs baseline {baseline}'
+    title = f'candidate {label("candidate")} vs baseline {label("baseline")}'
     floor = results['settings']['min_improvement_percent'] / 100
     # charts.md links the images by file name; push-charts.sh points the links at the uploaded copies for the PR comment.
-    page = [f'## Benchmark charts: candidate {candidate} vs baseline {baseline}', '',
+    page = [f'## Benchmark charts: {title}', '',
             'Median speedup (baseline time / candidate time) per value type and size N, ± standard error; '
             f'grey band = no change (within {100 * floor:g}%).', '']
     for suite, cases in sorted(suites.items()):

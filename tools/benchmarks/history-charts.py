@@ -8,6 +8,7 @@ Needs matplotlib.
 
 import argparse
 import json
+import math
 import sys
 import textwrap
 from pathlib import Path
@@ -54,6 +55,12 @@ def families(cases):
         operands = f['operands'].replace(' sliced', 's2').replace(', ', '+')
         out.setdefault((f['suite'], f['op'], operands), {})[(f['value_type'], f['N'])] = case
     return dict(sorted(out.items()))
+
+
+def family_operands(panels):
+    """The operands of a family in chart-title form, e.g. 'M2 sliced, M2 sliced'."""
+    case = next(iter(panels.values()))
+    return common.case_factors(case['suite'], case['name'])['operands']
 
 
 def draw_panel(ax, case, commits, settings, title, first_column, last_column):
@@ -127,22 +134,22 @@ def draw_family(path, family, panels, commits, settings):
     suite, op, _ = family
     value_types = sorted({vt for vt, _ in panels}, key=common.value_type_key)
     sizes = sorted({n for _, n in panels})
-    operands = common.case_factors(*[(c['suite'], c['name']) for c in panels.values()][0])['operands']
+    operands = family_operands(panels)
     order = [(vt, n) for vt in value_types for n in sizes if (vt, n) in panels]
     width = max(MIN_PANEL_WIDTH, WIDTH_PER_COMMIT * len(commits) + PANEL_FRAME_WIDTH)
     ncol = max(1, min(len(order), int((MAX_WIDTH - FIGURE_MARGIN) // width)))
-    nrow = -(-len(order) // ncol)
+    nrow = math.ceil(len(order) / ncol)
     figure_width = width * ncol + FIGURE_MARGIN
     handles = [plt.Line2D([], [], color=colour, lw=STEP_WIDTH, label=f'{status} vs previous commit') for status, colour in STEP.items()]
     handles.append(plt.Line2D([], [], ls='', label='too noisy for a verdict', **NOISY_MARKER))
     handles.append(plt.Line2D([], [], ls='', label='not measured (build failed, launch failed or case absent)', **NO_MEASUREMENT))
     legend_columns = 2 if figure_width >= TWO_COLUMN_LEGEND_WIDTH else 1
-    legend_height = LEGEND_ROW_HEIGHT * -(-len(handles) // legend_columns)
+    legend_height = LEGEND_ROW_HEIGHT * math.ceil(len(handles) / legend_columns)
     fig = plt.figure(figsize=(figure_width, PANEL_HEIGHT * nrow + legend_height + TITLE_HEIGHT), constrained_layout=True)
     grid = fig.add_gridspec(nrow + 1, ncol, height_ratios=[PANEL_HEIGHT] * nrow + [legend_height])
     for index, (vt, n) in enumerate(order):
-        ax = fig.add_subplot(grid[index // ncol, index % ncol])
-        column = index % ncol
+        row, column = divmod(index, ncol)
+        ax = fig.add_subplot(grid[row, column])
         varying = [common.value_type_label(vt)] * (len(value_types) > 1) + [f'N = {n}'] * (len(sizes) > 1)
         draw_panel(ax, panels[vt, n], commits, settings, ', '.join(varying),
                    first_column=column == 0, last_column=column == ncol - 1 or index == len(order) - 1)
@@ -190,7 +197,9 @@ def write_page(path, history, images):
         note = c.get('build', '')
         if c.get('build_differences'):
             note += '; ' + '; '.join(f'{name}: {detail}' for name, detail in c['build_differences'].items())
-        L.append(f"| {c['short']} | {c['date']} | {c['subject']} | {note}{(': ' + c['error']) if c.get('error') else ''} |")
+        if c.get('error'):
+            note += ': ' + c['error']
+        L.append(f"| {c['short']} | {c['date']} | {c['subject']} | {note} |")
     L.append('')
 
     steps = []
@@ -213,7 +222,7 @@ def write_page(path, history, images):
     gate = settings['max_noise_percent']
     for (suite, op, _), panels, image in images:
         keys = sorted(panels, key=lambda k: (common.value_type_key(k[0]), k[1]))
-        operands = common.case_factors(*[(c['suite'], c['name']) for c in panels.values()][0])['operands']
+        operands = family_operands(panels)
         L += [f'## {suite}: {op}({operands})', '', f'![{suite} {op}({operands})]({image})', '',
               'Median CPU time per iteration in µs.', '',
               '| commit | ' + ' | '.join(f'{vt} N={n}' for vt, n in keys) + ' |', '|:--|' + '--:|' * len(keys)]
