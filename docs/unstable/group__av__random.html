@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('group__av__ran
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Seedable random number generation for arrays and views. </p>
 <p><a class="el" href="classnda_1_1rng_1_1generator__adapter.html" title="Adapter that owns an engine and draws values and arrays from it.">nda::rng::generator_adapter</a> owns a random number engine, draws single values and fills 1-dimensional arrays and views, either from an <a class="el" href="classnda_1_1rng_1_1uniform__distribution.html" title="Uniform distribution over an nda::rng::interval.">nda::rng::uniform_distribution</a> over an <a class="el" href="structnda_1_1rng_1_1interval.html" title="Interval between two values of the same type given in any order.">nda::rng::interval</a> or from any other distribution. The uniform values only depend on the engine and are therefore the same with every standard library.</p>
-<p><a class="el" href="group__av__factories.html#gae67b2d9014b1ad841fb50b8dbd265788" title="Make an array of the given shape and initialize it with random values from the uniform distribution o...">nda::rand</a> draws from <a class="el" href="#ga16a6b29168a42bfc48ac6a7be7b2f43e" title="Get the global random number generator used by nda::rand.">nda::rng::global_generator</a>, which can be reseeded, e.g. <span class="tt"><a class="el" href="#ga16a6b29168a42bfc48ac6a7be7b2f43e" title="Get the global random number generator used by nda::rand.">nda::rng::global_generator()</a>.seed(42)</span>.</p>
+<p><a class="el" href="group__av__factories.html#gae67b2d9014b1ad841fb50b8dbd265788" title="Make an array of the given shape and initialize it with random values from the uniform distribution o...">nda::rand</a> draws from <a class="el" href="#ga16a6b29168a42bfc48ac6a7be7b2f43e" title="Get the global random number generator used by nda::rand.">nda::rng::global_generator</a>, which is thread-local and can be reseeded, e.g. <span class="tt"><a class="el" href="#ga16a6b29168a42bfc48ac6a7be7b2f43e" title="Get the global random number generator used by nda::rand.">nda::rng::global_generator()</a>.seed(42)</span>.</p>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-concepts" class="groupheader"><a id="concepts" name="concepts"></a>
 Concepts</h2></td></tr>
@@ -177,10 +177,10 @@ Functions</h2></td></tr>
 <p><code>#include &lt;<a class="el" href="random_8hpp.html">nda/random.hpp</a>&gt;</code></p>
 
 <p>Get the global random number generator used by <a class="el" href="group__av__factories.html#gae67b2d9014b1ad841fb50b8dbd265788" title="Make an array of the given shape and initialize it with random values from the uniform distribution o...">nda::rand</a>. </p>
-<dl class="section note"><dt>Note</dt><dd>The global generator is not thread-safe.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>The generator is thread-local. Every thread starts from the same default seed, so that threads draw the same values unless each of them is seeded differently.</dd></dl>
 <dl class="section return"><dt>Returns</dt><dd>Reference to the global generator. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="random_8hpp_source.html#l00420">420</a> of file <a class="el" href="random_8hpp_source.html">random.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="random_8hpp_source.html#l00421">421</a> of file <a class="el" href="random_8hpp_source.html">random.hpp</a>.</p>
 
 </div>
 </div>
