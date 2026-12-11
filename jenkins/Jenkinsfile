@@ -113,6 +113,52 @@ def runBuild = { String platform, String prefix, List<String> envs ->
   }
 }
 
+def runBenchmarkComparison = {
+  stage('benchmark comparison') {
+    dir('benchmark-results') {
+      deleteDir()
+    }
+    /* Benchmarks never block a PR: a build or measurement failure (a baseline without tracked
+       benchmarks, say) marks the stage unstable and leaves the build result alone. */
+    catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+      try {
+        try {
+          sh 'sh tools/benchmarks/compare-benchmarks.sh'
+        } finally {
+          /* A comparison with failed launches still has measured cases to draw. */
+          if (fileExists('benchmark-results/comparison.json'))
+            sh 'python3 tools/benchmarks/charts.py benchmark-results'
+        }
+      } finally {
+        archiveArtifacts artifacts: 'benchmark-results/**', allowEmptyArchive: true
+      }
+    }
+  }
+}
+
+/* Post comparison.md and charts.md (if drawn) as two PR comments, edited on later runs.
+   The images live on refs/benchmarks/pr-<n> (latest run only), as finufft's plots do.
+   A run without a report or without charts says so, so that no comment shows an earlier run. */
+def postBenchmarkComment = {
+  stage('benchmark comment') {
+    withCredentials([usernamePassword(credentialsId: 'github-jenkins',
+                                      usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+      if (!fileExists('benchmark-results/comparison.md'))
+        writeFile file: 'benchmark-results/comparison.md',
+                  text: "## Benchmark comparison\n\n**The comparison did not run** (did both sides build?); see ${env.BUILD_URL}console.\n"
+      sh 'sh tools/benchmarks/post-comment.sh comparison benchmark-results/comparison.md'
+      if (fileExists('benchmark-results/charts.md')) {
+        sh 'sh tools/benchmarks/push-charts.sh benchmark-results'
+        sh 'sh tools/benchmarks/post-comment.sh charts benchmark-results/charts.md'
+      } else {
+        writeFile file: 'benchmark-results/charts.md',
+                  text: "## Benchmark charts\n\nNo charts were drawn for the latest run; see the comparison comment.\n"
+        sh 'sh tools/benchmarks/post-comment.sh charts benchmark-results/charts.md --edit-only'
+      }
+    }
+  }
+}
+
 /* map of all builds to run, populated below */
 def platforms = [:]
 
@@ -155,6 +201,23 @@ for (int i = 0; i < macosPlatforms.size(); i++) {
 /****************** wrap-up */
 catchError {
   parallel platforms
+
+  if (currentBuild.currentResult == 'SUCCESS' && env.CHANGE_ID) {
+    /* Waiting for the node, the checkout and the comments must not block a PR either. */
+    catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+      timeout(time: 1, unit: 'HOURS') {
+        // The GCC image is ready after the build matrix; reserve a new node for benchmarks.
+        // Hyperthreading is disabled on the benchmark node, so each CPU is a distinct physical core.
+        runPod(tag: 'ubuntu-gcc', cpus: 24, memory: '64Gi', exclusive: true) {
+          checkout scm
+          withEnv(['BENCHMARK_WORKERS=20']) {
+            runBenchmarkComparison()
+          }
+          postBenchmarkComment()
+        }
+      }
+    }
+  }
 
   if (keepInstall) {
     /* Publish results */
