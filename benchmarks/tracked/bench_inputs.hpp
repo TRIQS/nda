@@ -79,8 +79,6 @@ namespace nda::bench {
 
     static constexpr std::string_view name = is_matrix ? "M" : is_vector ? "V" : "A";
 
-    static constexpr char algebra = Algebra;
-
     template <typename ValueType>
     using input_type = nda::basic_array<ValueType, Rank, Layout, Algebra, nda::heap<>>;
 
@@ -113,15 +111,11 @@ namespace nda::bench {
 
   template <auto Lower = 1.0, auto Upper = 2.0>
   struct scalar_input {
-    static constexpr std::string_view name = "S";
-
-    static constexpr char algebra = 'S';
-
     template <typename ValueType>
     using input_type = ValueType;
 
     static std::string id() {
-      return std::string(name);
+      return "S";
     }
 
     static constexpr std::int64_t input_size(std::int64_t) {
@@ -150,10 +144,6 @@ namespace nda::bench {
     static_assert(Step > 0, "Slice step must be positive");
     static_assert(Start >= 0, "Slice start must be nonnegative");
 
-    static constexpr std::string_view name = "slice";
-
-    static constexpr char algebra = Input::algebra;
-
     template <typename ValueType>
     using input_type = typename Input::template input_type<ValueType>;
 
@@ -167,8 +157,7 @@ namespace nda::bench {
     }
 
     static std::string id() {
-      return Input::id() + "." + std::string(name) + "(axis=" + std::to_string(Axis) + ",start=" + std::to_string(Start)
-         + ",step=" + std::to_string(Step) + ")";
+      return Input::id() + ".slice(axis=" + std::to_string(Axis) + ",start=" + std::to_string(Start) + ",step=" + std::to_string(Step) + ")";
     }
 
     template <typename InputDataType>

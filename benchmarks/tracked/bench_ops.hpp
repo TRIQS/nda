@@ -9,8 +9,6 @@
 #include <benchmark/benchmark.h>
 #include <algorithm>
 #include <array>
-#include <cmath>
-#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -107,9 +105,12 @@ namespace nda::bench {
     static constexpr bool has_inputs = sizeof...(Inputs) > 0;
     static_assert(has_inputs, "A benchmark needs at least one input descriptor");
 
+    template <typename Input>
+    using argument_type = decltype(Input::get_benchmark_argument(std::declval<typename Input::template input_type<ValueType> &>()));
+
     // input_data_type owns the data; benchmark_arguments_type holds references or slice views passed to the computation.
     using input_data_type = std::tuple<typename Inputs::template input_type<ValueType>...>;
-    using benchmark_arguments_type = std::tuple<decltype(Inputs::get_benchmark_argument(std::declval<typename Inputs::template input_type<ValueType> &>()))...>;
+    using benchmark_arguments_type = std::tuple<argument_type<Inputs>...>;
 
     benchmark::State &state; //NOLINT
     input_data_type input_data;
@@ -189,15 +190,14 @@ namespace nda::bench {
 
     template <typename Input>
     static constexpr bool supports_input() {
-      using InputDataType            = typename Input::template input_type<ValueType>;
-      using OperandType              = std::remove_cvref_t<decltype(Input::get_benchmark_argument(std::declval<InputDataType &>()))>;
+      using OperandType              = std::remove_cvref_t<argument_type<Input>>;
       constexpr bool value_supported = not nda::is_complex_v<ValueType> or Operation::supports_complex;
 
       if constexpr (nda::Array<OperandType>) {
         constexpr int rank               = nda::get_rank<OperandType>;
         constexpr bool rank2_supported   = rank != 2 or Operation::supports_rank2;
         constexpr bool rank3_supported   = rank != 3 or Operation::supports_rank3;
-        constexpr bool algebra_supported = Input::algebra != 'M' or Operation::supports_matrix;
+        constexpr bool algebra_supported = nda::get_algebra<OperandType> != 'M' or Operation::supports_matrix;
         return value_supported and rank2_supported and rank3_supported and algebra_supported;
       } else {
         return value_supported;

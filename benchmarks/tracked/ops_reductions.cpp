@@ -5,7 +5,7 @@
 
 #include "./bench_ops.hpp"
 
-using nda::bench::op_defaults;
+using namespace nda::bench;
 
 struct op_sum : op_defaults {
   static decltype(auto) op(auto const &A, auto const &B) { return sum(A + B); }
@@ -25,8 +25,6 @@ struct op_frob_norm : op_defaults {
   static decltype(auto) op(auto const &A, auto const &B) { return frobenius_norm(A + B); }
   static constexpr bool supports_rank3 = false;
 };
-
-using namespace nda::bench;
 
 NDA_BENCHMARK(op_sum, "sum", types_double, array_input<2>, array_input<2>)
 

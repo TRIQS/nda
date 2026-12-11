@@ -5,7 +5,7 @@
 
 #include "./bench_ops.hpp"
 
-using nda::bench::op_defaults;
+using namespace nda::bench;
 
 struct op_pow : op_defaults {
   static decltype(auto) op(auto const &A) { return pow(A, 3.5); }
@@ -40,8 +40,6 @@ struct op_min : op_defaults {
   static decltype(auto) op(auto const &A, auto const &B) { return min(A, B); }
   static constexpr bool supports_complex = false;
 };
-
-using namespace nda::bench;
 
 NDA_BENCHMARK(op_pow, "pow", types_double, array_input<2>)
 

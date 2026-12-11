@@ -69,8 +69,6 @@ using op_tri_norm_2_sum  = op_elementwise_trinary<binary_op::NORM_2, binary_op::
 using op_tri_sum_norm_2  = op_elementwise_trinary<binary_op::SUM, binary_op::NORM_2, 1.0, 1.0, 0.5>;
 using op_tri_max_sum     = op_elementwise_trinary<binary_op::MAX, binary_op::SUM, 1.0, 1.0, 0.5, false>;
 
-using namespace nda::bench;
-
 template <std::int32_t Rank>
 using log_input = array_input<Rank, 'A', nda::C_layout, 3.0, 6.0>;
 template <std::int32_t Rank>
