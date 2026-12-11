@@ -7,11 +7,13 @@
 
 #include <nda/nda.hpp>
 
+#include <array>
 #include <complex>
 #include <concepts>
 #include <cstdint>
 #include <limits>
 #include <random>
+#include <thread>
 
 using namespace nda::rng;
 
@@ -153,6 +155,27 @@ TEST(NDA, RandomRandWithIntervals) {
     EXPECT_TRUE(z.real() >= -1 and z.real() < 1);
     EXPECT_TRUE(z.imag() >= 0 and z.imag() < 2);
   }
+}
+
+TEST(NDA, RandomGlobalGeneratorIsThreadLocal) {
+  // a thread starts from the default seeded engine, whatever the seed of the thread that created it
+  global_generator().seed(42);
+  auto unseeded = std::uint64_t{0};
+  std::thread([&] { unseeded = global_generator()(); }).join();
+  EXPECT_EQ(unseeded, std::mt19937_64{}());
+  EXPECT_EQ(global_generator()(), std::mt19937_64{42}());
+
+  // a seed sequence of a common seed and the thread index gives each thread its own values
+  auto draws = std::array<std::uint64_t, 2>{};
+  for (auto k : {0, 1}) {
+    auto seq = std::seed_seq{42, k};
+    std::thread([&] {
+      global_generator().seed(seq);
+      draws[k] = global_generator()();
+    }).join();
+    EXPECT_EQ(draws[k], std::mt19937_64{seq}());
+  }
+  EXPECT_NE(draws[0], draws[1]);
 }
 
 TEST(NDA, RandomSeedAndEngine) {

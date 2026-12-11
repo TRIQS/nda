@@ -413,12 +413,13 @@ namespace nda::rng {
   /**
    * @brief Get the global random number generator used by nda::rand.
    *
-   * @note The global generator is not thread-safe.
+   * @note The generator is thread-local. Every thread starts from the same default seed, so that threads draw the same
+   * values unless each of them is seeded differently.
    *
    * @return Reference to the global generator.
    */
   inline generator_adapter<std::mt19937_64> &global_generator() {
-    static generator_adapter<std::mt19937_64> rng{};
+    thread_local generator_adapter<std::mt19937_64> rng{};
     return rng;
   }
 
