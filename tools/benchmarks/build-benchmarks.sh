@@ -13,4 +13,6 @@ set --
 for file in "$source"/benchmarks/tracked/*.cpp; do
   [ -e "$file" ] && set -- "$@" "$(basename "$file" .cpp)"
 done
-[ $# -eq 0 ] || cmake --build "$build" --parallel "$(nproc)" --target "$@"
+# nproc honors OMP_NUM_THREADS and OMP_THREAD_LIMIT, which say nothing about the build.
+jobs=$(env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc)
+[ $# -eq 0 ] || cmake --build "$build" --parallel "$jobs" --target "$@"

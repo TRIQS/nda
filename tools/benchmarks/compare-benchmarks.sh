@@ -7,8 +7,6 @@
 # CANDIDATE_REF (default: the checked-out branch). WORKSPACE defaults to this checkout,
 # WORKSPACE_TMP to /tmp and BENCHMARK_WORKERS to 12.
 set -eu
-# Single-threaded measurements: the workers already measure one case per core in parallel.
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TBLIS_NUM_THREADS=1
 WORKSPACE=${WORKSPACE:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}
 WORKSPACE_TMP=${WORKSPACE_TMP:-/tmp}
 cd "$WORKSPACE"
@@ -47,6 +45,8 @@ for side in candidate baseline; do
   sh "$WORKSPACE/tools/benchmarks/build-benchmarks.sh" "$root/$side-source" "$root/$side-build"
 done
 
+# Single-threaded measurements: the workers already measure one case per core in parallel.
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TBLIS_NUM_THREADS=1
 set --
 [ -z "${BENCHMARK_FILTER:-}" ] || set -- --filter "$BENCHMARK_FILTER"
 python3 "$WORKSPACE/tools/benchmarks/compare.py" \
