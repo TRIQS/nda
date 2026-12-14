@@ -17,6 +17,7 @@
 #include "../macros.hpp"
 
 #include <array>
+#include <concepts>
 #include <memory>
 #include <type_traits>
 #include <utility>
@@ -750,7 +751,7 @@ namespace nda::mem {
     // Pointer to the start of the actual data.
     T *_data = nullptr;
 
-    // Size of the data (number of T elements). Invariant: size > 0 iif data != 0.
+    // Number of T elements from _data to the end of the memory block. Invariant: data == nullptr implies size == 0.
     size_t _size = 0;
 
     // Type of the memory block, i.e. a pointer to the data and its size.
@@ -783,15 +784,34 @@ namespace nda::mem {
     /**
      * @brief Construct a shared handle from an nda::mem::handle_heap.
      *
+     * @details The ownership of the memory block is shared between the new handle and the source handle: the reference
+     * count is incremented and the source handle does not free the memory anymore when it is destroyed.
+     *
      * @tparam A nda::mem::Allocator type of the source handle.
      * @param h Source handle.
      */
     template <Allocator A>
-    handle_shared(handle_heap<T, A> const &h) noexcept
+    handle_shared(handle_heap<std::remove_const_t<T>, A> const &h) noexcept
       requires(A::address_space == address_space)
        : _data(h.data()), _size(h.size()) {
       if (not h.is_null()) sptr = h.get_sptr();
     }
+
+    /**
+     * @brief Construct a shared handle from another shared handle and an optional offset.
+     *
+     * @details The new handle shares the ownership of the memory block with the source handle, i.e. the reference
+     * count is incremented. Its data pointer is shifted by the given offset and its size is reduced accordingly.
+     *
+     * @tparam U Value type of the source handle (`T` or `std::remove_const_t<T>`).
+     * @param h Source handle.
+     * @param offset Pointer offset from the start of the data (in number of elements). An offset at or beyond the end
+     * of the block gives a handle of size 0.
+     */
+    template <typename U>
+      requires(std::same_as<U, T> or std::same_as<U, std::remove_const_t<T>>)
+    handle_shared(handle_shared<U, AdrSp> const &h, long offset = 0) noexcept
+       : _data(h.data() + offset), _size(offset < h.size() ? h.size() - offset : 0), sptr(h.get_sptr()) {}
 
     /**
      * @brief Subscript operator to access the data.
@@ -816,7 +836,7 @@ namespace nda::mem {
     [[nodiscard]] bool is_null() const noexcept {
 #ifdef NDA_DEBUG
       // Check the Invariants in Debug Mode
-      EXPECTS((_data == nullptr) == (_size == 0));
+      EXPECTS(_data != nullptr or _size == 0);
 #endif
       return _data == nullptr;
     }
@@ -828,6 +848,12 @@ namespace nda::mem {
     [[nodiscard]] long refcount() const noexcept { return sptr.use_count(); }
 
     /**
+     * @brief Get the shared pointer to the memory block.
+     * @return A copy of the shared pointer stored in the current handle.
+     */
+    [[nodiscard]] std::shared_ptr<void> get_sptr() const noexcept { return sptr; }
+
+    /**
      * @brief Get a pointer to the stored data.
      * @return Pointer to the start of the handled memory.
      */
@@ -835,10 +861,19 @@ namespace nda::mem {
 
     /**
      * @brief Get the size of the handle.
-     * @return Number of elements of type `T` in the handled memory.
+     * @return Number of elements of type `T` from data() to the end of the handled memory block.
      */
     [[nodiscard]] long size() const noexcept { return _size; }
   };
+
+  /**
+   * @brief Constexpr variable that is true if an nda::mem::handle_shared can take over the memory block of a handle of
+   * type `H`.
+   *
+   * @tparam H Handle type.
+   */
+  template <typename H>
+  inline constexpr bool is_shareable_v = requires(H const &h) { handle_shared<typename H::value_type, H::address_space>{h}; };
 
   /**
    * @brief A non-owning handle for a memory block on the heap.

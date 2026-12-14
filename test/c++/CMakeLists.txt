@@ -26,6 +26,9 @@ if(NOT TblisSupport)
   list(FILTER all_tests EXCLUDE REGEX "tblis")
 endif()
 
+# Sources in compile_fail/ are expected not to compile, see below
+list(FILTER all_tests EXCLUDE REGEX "compile_fail")
+
 macro(SetUpAllTestWithMacroDef extension macrodef)
 foreach(test ${all_tests})
   get_filename_component(test_name ${test} NAME_WE)
@@ -77,3 +80,12 @@ if(Build_SSO_Tests)
   SetUpAllTestWithMacroDef("_MBUCKET_10" "-DNDA_TEST_DEFAULT_ALLOC_MBUCKET=10")
 endif()
 
+# Compile-fail tests: build the excluded target and require the expected diagnostic in the output
+macro(AddCompileFailTest name regex)
+  add_executable(${name} EXCLUDE_FROM_ALL compile_fail/${name}.cpp)
+  target_link_libraries(${name} ${PROJECT_NAME}_c ${PROJECT_NAME}_warnings)
+  add_test(NAME ${name} COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ${name})
+  set_tests_properties(${name} PROPERTIES PASS_REGULAR_EXPRESSION "${regex}" RESOURCE_LOCK cmake_build)
+endmacro()
+
+AddCompileFailTest(nda_compile_fail_enum_index "Slice arguments must be an nda::IndexType")

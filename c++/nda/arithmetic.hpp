@@ -156,10 +156,15 @@ namespace nda {
       }
     }
 
+    /// Constexpr variable that is true if a scalar operand acts on the diagonal of a matrix operand only.
+    static constexpr bool scalar_on_diagonal = (OP == '+' or OP == '-') and algebra == 'M' and (l_is_scalar or r_is_scalar);
+
     /**
      * @brief Function call operator.
      *
-     * @details Forwards the arguments to the nda::Array operands and performs the binary operation.
+     * @details Forwards the arguments to the nda::Array operands and performs the binary operation. If a scalar is added
+     * to or subtracted from a matrix, it acts on the diagonal only and the expression can only be accessed element-wise
+     * with nda::IndexType arguments.
      *
      * @tparam Args Types of the arguments.
      * @param args Function call arguments.
@@ -167,6 +172,7 @@ namespace nda {
      * returned. Otherwise the result of the binary operation is returned.
      */
     template <typename... Args>
+      requires(not scalar_on_diagonal or (IndexType<Args> and ...))
     auto operator()(Args const &...args) const {
       // addition
       if constexpr (OP == '+') {
