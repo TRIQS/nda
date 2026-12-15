@@ -11,7 +11,7 @@
 #include <span>
 
 using nda::range;
-using nda::mem::detail::aliasing;
+using nda::mem::aliasing;
 using nda::mem::detail::aliasing_of;
 using nda::mem::detail::buffer_aliasing;
 
@@ -111,4 +111,13 @@ TEST(NDA, AliasingMappedExpressions) {
   EXPECT_EQ(aliasing_of(dst, scale(b)), aliasing::disjoint);
   EXPECT_EQ(aliasing_of(dst, scale(dst)), aliasing::in_place);
   EXPECT_EQ(aliasing_of(dst, scale(shifted)), aliasing::may_overlap);
+}
+
+TEST(NDA, DetectAliasing) {
+  using nda::mem::detect_aliasing;
+  nda::array<int, 1> a(4), b(3);
+  auto dst = a(range(1, 4));
+  EXPECT_EQ(detect_aliasing(dst, b + 1), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(dst, dst + b), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(dst, dst + a(range(0, 3))), aliasing::may_overlap);
 }

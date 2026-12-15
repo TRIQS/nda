@@ -120,3 +120,23 @@ namespace nda::mem::detail {
   }
 
 } // namespace nda::mem::detail
+
+namespace nda::mem {
+
+  using detail::aliasing;
+
+  /**
+   * @brief Check how an array or expression shares memory with the destination.
+   *
+   * @details Returns `disjoint` for separate storage, `in_place` for identical element mappings
+   * and `may_overlap` otherwise. For mapped functions only explicit operands are checked.
+   *
+   * @pre Distinct destination indices refer to distinct elements.
+   */
+  template <MemoryArray D, Array A>
+  [[nodiscard]] aliasing detect_aliasing(D const &dst, A const &src) {
+    if (dst.size() == 0) return aliasing::disjoint;
+    return detail::aliasing_of(dst, src);
+  }
+
+} // namespace nda::mem
