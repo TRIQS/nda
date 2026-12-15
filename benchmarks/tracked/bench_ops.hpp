@@ -7,7 +7,6 @@
 
 #include "./bench_inputs.hpp"
 #include <benchmark/benchmark.h>
-#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -17,7 +16,6 @@
 #include <tuple>
 #include <type_traits>
 #include <utility>
-#include <vector>
 
 namespace nda::bench {
 
@@ -231,7 +229,6 @@ namespace nda::bench {
                                        runner.run();
                                      })
            ->Apply(&benchmark_runner::custom_range)
-           ->ComputeStatistics("min", [](std::vector<double> const &v) { return *std::min_element(v.begin(), v.end()); })
            ->Unit(benchmark::kMicrosecond);
       }
     }
