@@ -6,7 +6,6 @@
 #pragma once
 
 #include <nda/nda.hpp>
-#include <cmath>
 #include <complex>
 #include <concepts>
 #include <cstddef>
@@ -87,7 +86,7 @@ namespace nda::bench {
     static constexpr bool is_array      = Algebra == 'A';
     static constexpr bool is_vector     = Algebra == 'V' and Rank == 1;
 
-    static_assert(Rank > 0, "Input rank must be positive");
+    static_assert(Rank == 1 or Rank == 2, "Input rank must be 1 or 2: the dimension N goes up to 1024 along every axis");
     static_assert(is_array or is_matrix or is_vector, "Input must be an array ('A'), a rank-2 matrix ('M'), or a rank-1 vector ('V')");
     static_assert(nda::is_any_of<Layout, nda::C_layout, nda::F_layout, nda::C_stride_layout, nda::F_stride_layout>,
                   "Input layout must be one of the four named layout policies");
@@ -99,10 +98,6 @@ namespace nda::bench {
 
     static std::string id() {
       return std::string(name) + std::to_string(Rank) + "_" + std::string(layout_tag<Layout>());
-    }
-
-    static std::int64_t input_size(std::int64_t N) {
-      return static_cast<std::int64_t>(std::pow(N, Rank));
     }
 
     template <typename ValueType>
@@ -133,10 +128,6 @@ namespace nda::bench {
       return "S";
     }
 
-    static constexpr std::int64_t input_size(std::int64_t) {
-      return 0;
-    }
-
     template <typename ValueType>
     static ValueType create_input(std::int64_t) {
       auto &gen = nda::rng::global_generator();
@@ -160,10 +151,6 @@ namespace nda::bench {
 
     template <typename ValueType>
     using input_type = typename Input::template input_type<ValueType>;
-
-    static std::int64_t input_size(std::int64_t N) {
-      return Input::input_size(N);
-    }
 
     template <typename ValueType>
     static auto create_input(std::int64_t N) {

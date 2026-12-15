@@ -19,11 +19,6 @@
 
 namespace nda::bench {
 
-  inline constexpr std::int64_t min_dim = 16; // dimension along every axis
-  // The sweep caps each owning operand, including unexposed slice elements.
-  inline constexpr std::int64_t max_elements = std::int64_t{1} << 22;
-  static_assert(min_dim > 0 and min_dim < max_elements);
-
   template <nda::ArrayOrScalar LHS, nda::ArrayOrScalar RHS>
   auto product_shape(LHS const &a, RHS const &b) {
     if constexpr (nda::Scalar<LHS>) {
@@ -75,9 +70,7 @@ namespace nda::bench {
   //
   // Registration and setup:
   //   register_case(name) checks the operation's supported types, ranks, and algebra, then registers
-  //   a Google Benchmark case named <type>/<input ids>/<name>. custom_range appends dimensions
-  //   N = 16, 64, 256, ... while every descriptor's input_size(N) stays within max_elements.
-  //   input_size counts the full backing allocation, including elements hidden by a slice.
+  //   a Google Benchmark case named <type>/<input ids>/<name> for the dimensions N = 16, 64, 256, 1024.
   //
   //   For each N, the constructor receives benchmark::State and reads N from state.range(0).
   //   Each Input::create_input<ValueType>(N) creates and initializes its owned data, stored in
@@ -117,10 +110,6 @@ namespace nda::bench {
     // input_data_type owns the data; benchmark_arguments_type holds references or slice views passed to the computation.
     using input_data_type = std::tuple<typename Inputs::template input_type<ValueType>...>;
     using benchmark_arguments_type = std::tuple<argument_type<Inputs>...>;
-
-    // Scalars report input_size 0, so the size sweep of custom_range needs an array to end.
-    static constexpr bool has_array_input = (nda::Array<std::remove_cvref_t<argument_type<Inputs>>> or ...);
-    static_assert(has_array_input, "A benchmark needs at least one array input");
 
     benchmark::State &state; //NOLINT
     input_data_type input_data;
@@ -194,10 +183,6 @@ namespace nda::bench {
       }
     }
 
-    static void custom_range(benchmark::Benchmark *b) {
-      for (std::int64_t N = min_dim; ((Inputs::input_size(N) <= max_elements) and ...); N *= 4) { b->Arg(N); }
-    }
-
     template <typename Input>
     static constexpr bool supports_input() {
       using OperandType              = std::remove_cvref_t<argument_type<Input>>;
@@ -228,7 +213,8 @@ namespace nda::bench {
                                        benchmark_runner runner{state};
                                        runner.run();
                                      })
-           ->Apply(&benchmark_runner::custom_range)
+           ->RangeMultiplier(4)
+           ->Range(16, 1024) // the dimension N along every axis: 16, 64, 256, 1024
            ->Unit(benchmark::kMicrosecond);
       }
     }
