@@ -20,6 +20,9 @@
 
 namespace nda::mem::detail {
 
+  /// Aliasing between the buffers of an element-wise assignment.
+  enum class aliasing { disjoint = 0, in_place = 1 << 0, may_overlap = in_place | (1 << 1) };
+
   // Address range [begin, end) of a nonempty array or view.
   struct address_range {
     void const *begin, *end;
@@ -49,20 +52,31 @@ namespace nda::mem::detail {
   template <MemoryArray A>
   inline constexpr bool is_owning_array_v = is_regular_v<A> and owns_storage_exclusively_v<typename A::storage_t> and Scalar<get_value_t<A>>;
 
-  /// Check if the buffers of two arrays or views may overlap.
   template <MemoryArray A, MemoryArray B>
-  [[nodiscard]] bool buffer_aliasing(A const &a, B const &b) {
+  bool have_same_mapping(A const &a, B const &b) {
+    return a.data() == b.data() and a.shape() == b.shape() and a.indexmap().strides() == b.indexmap().strides();
+  }
+
+  /// Classify the aliasing between two array or view buffers.
+  /// @pre Distinct indices of the destination `a` must refer to distinct elements.
+  template <MemoryArray A, MemoryArray B>
+  [[nodiscard]] aliasing buffer_aliasing(A const &a, B const &b) {
     // Distinct owning arrays have disjoint storage.
     if constexpr (is_owning_array_v<A> and is_owning_array_v<B>) {
-      if constexpr (std::is_same_v<A, B>) return &a == &b and a.size() != 0;
-      return false;
+      if constexpr (std::is_same_v<A, B>) {
+        if (&a == &b and a.size() != 0) return aliasing::in_place;
+      }
+      return aliasing::disjoint;
     }
 
     auto id_a = get_alloc_id(a);
     auto id_b = get_alloc_id(b);
-    if (id_a and id_b and id_a != id_b) return false;
-    if (a.size() == 0 or b.size() == 0) return false;
-    return get_address_range(a).overlaps(get_address_range(b));
+    if (id_a and id_b and id_a != id_b) return aliasing::disjoint;
+    if (a.size() == 0 or b.size() == 0) return aliasing::disjoint;
+    if constexpr (have_same_rank_v<A, B> and have_same_value_type_v<A, B>) {
+      if (have_same_mapping(a, b)) return aliasing::in_place;
+    }
+    return get_address_range(a).overlaps(get_address_range(b)) ? aliasing::may_overlap : aliasing::disjoint;
   }
 
 } // namespace nda::mem::detail
