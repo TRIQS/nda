@@ -38,14 +38,14 @@ namespace nda::mem::detail {
   struct address_range {
     void const *begin, *end;
 
-    [[nodiscard]] bool overlaps(address_range other) const { return std::less<>{}(begin, other.end) and std::less<>{}(other.begin, end); }
+    [[nodiscard]] bool overlaps(address_range other) const noexcept { return std::less<>{}(begin, other.end) and std::less<>{}(other.begin, end); }
   };
 
   template <MemoryArray A>
-  address_range get_address_range(A const &x) noexcept {
+  [[nodiscard]] address_range get_address_range(A const &x) noexcept {
     long lo = 0, hi = 0;
     for (int i = 0; i < get_rank<A>; ++i) {
-      auto ext = (x.shape()[i] - 1) * x.indexmap().strides()[i];
+      auto const ext = (x.shape()[i] - 1) * x.indexmap().strides()[i];
       (ext < 0 ? lo : hi) += ext;
     }
     return {x.data() + lo, x.data() + hi + 1};
@@ -53,8 +53,10 @@ namespace nda::mem::detail {
 
   // Return the allocation ID or nullptr if unknown.
   template <MemoryArray A>
-  void const *get_alloc_id(A const &a) noexcept {
-    if constexpr (requires { a.storage().alloc_id(); })
+  [[nodiscard]] void const *get_alloc_id(A const &a) noexcept {
+    if constexpr (requires(void const *id) {
+                    { id = a.storage().alloc_id() } noexcept;
+                  })
       return a.storage().alloc_id();
     else
       return nullptr;
@@ -64,13 +66,13 @@ namespace nda::mem::detail {
   inline constexpr bool is_owning_array_v = is_regular_v<A> and owns_storage_exclusively_v<typename A::storage_t> and Scalar<get_value_t<A>>;
 
   template <MemoryArray A, MemoryArray B>
-  bool have_same_mapping(A const &a, B const &b) {
+  [[nodiscard]] bool have_same_mapping(A const &a, B const &b) noexcept {
     return a.data() == b.data() and a.shape() == b.shape() and a.indexmap().strides() == b.indexmap().strides();
   }
 
   // Classify two buffers assuming the destination does not overlap itself.
   template <MemoryArray A, MemoryArray B>
-  [[nodiscard]] aliasing buffer_aliasing(A const &a, B const &b) {
+  [[nodiscard]] aliasing buffer_aliasing(A const &a, B const &b) noexcept {
     // Distinct owning arrays have disjoint storage.
     if constexpr (is_owning_array_v<A> and is_owning_array_v<B>) {
       if constexpr (std::is_same_v<A, B>) {
@@ -79,8 +81,8 @@ namespace nda::mem::detail {
       return aliasing::disjoint;
     }
 
-    auto id_a = get_alloc_id(a);
-    auto id_b = get_alloc_id(b);
+    auto const id_a = get_alloc_id(a);
+    auto const id_b = get_alloc_id(b);
     if (id_a and id_b and id_a != id_b) return aliasing::disjoint;
     if (a.size() == 0 or b.size() == 0) return aliasing::disjoint;
     if constexpr (have_same_rank_v<A, B> and have_same_value_type_v<A, B>) {
@@ -105,7 +107,7 @@ namespace nda::mem::detail {
   }
 
   template <MemoryArray D, typename T>
-  aliasing aliasing_of(D const &dst, T const &src) {
+  [[nodiscard]] aliasing aliasing_of(D const &dst, T const &src) noexcept {
     if constexpr (Scalar<T>) {
       return aliasing::disjoint;
     } else if constexpr (MemoryArray<T>) {

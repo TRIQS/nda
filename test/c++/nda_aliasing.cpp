@@ -5,8 +5,6 @@
 
 #include "./test_common.hpp"
 
-#include <nda/mem/alias.hpp>
-
 #include <algorithm>
 #include <span>
 
@@ -126,4 +124,21 @@ TEST(NDA, AliasingNestedViews) {
   y(0).rebind(a());
   EXPECT_EQ(detect_aliasing(x, y), aliasing::disjoint);
   EXPECT_EQ(detect_aliasing(x(0), y(0)), aliasing::in_place);
+}
+
+TEST(NDA, CustomAllocationId) {
+  // A user-defined handle can have an unrelated alloc_id() method.
+  struct handle : nda::mem::handle_borrowed<int> {
+    int alloc_id() const noexcept { return 42; }
+  };
+  struct view : nda::array_view<int, 1> {
+    using storage_t = handle;
+    handle storage() const noexcept { return {nda::array_view<int, 1>::storage()}; }
+  };
+
+  nda::array<int, 1> a(3);
+  view v{a()};
+  nda::mem::handle_borrowed<int const> slice{v.storage(), 1};
+  EXPECT_EQ(slice.alloc_id(), nullptr);
+  EXPECT_EQ(detect_aliasing(a, v), aliasing::in_place);
 }

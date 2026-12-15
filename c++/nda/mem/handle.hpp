@@ -921,7 +921,10 @@ namespace nda::mem {
                and std::is_same_v<const value_type, const typename H::value_type>)
     handle_borrowed(H const &h, long offset = 0) noexcept : _data(h.data() + offset) {
       if constexpr (std::is_same_v<H, handle_heap<T0>>) _parent = &h;
-      if constexpr (requires { h.alloc_id(); }) _alloc = h.alloc_id();
+      if constexpr (requires {
+                      { _alloc = h.alloc_id() } noexcept;
+                    })
+        _alloc = h.alloc_id();
     }
 
     /**
