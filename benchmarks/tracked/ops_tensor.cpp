@@ -15,10 +15,17 @@ template <typename A>
 using value_t = nda::get_value_t<std::remove_cvref_t<A>>;
 
 // a = alpha * op(a)
-template <unary_op Op, double Alpha>
+template <unary_op Op, double AlphaRe, double AlphaIm = 0.0>
 struct op_scale : op_defaults {
   static constexpr std::size_t target = 0;
-  static void op(auto &out, auto const &) { nda::tensor::scale(value_t<decltype(out)>(Alpha), out, Op); }
+  static void op(auto &out, auto const &) {
+    using T = value_t<decltype(out)>;
+    if constexpr (nda::is_complex_v<T>) {
+      nda::tensor::scale(T(AlphaRe, AlphaIm), out, Op);
+    } else {
+      nda::tensor::scale(T(AlphaRe), out, Op);
+    }
+  }
 };
 
 // b = op(alpha * a, beta * b)
@@ -46,10 +53,12 @@ struct op_elementwise_trinary : op_defaults {
 using op_scale_identity = op_scale<unary_op::IDENTITY, -1.0>;
 using op_scale_conj     = op_scale<unary_op::CONJ, -1.0>;
 using op_scale_abs      = op_scale<unary_op::ABS, 1.0>;
-using op_scale_sqrt     = op_scale<unary_op::SQRT, 1.0>;
-using op_scale_exp      = op_scale<unary_op::EXP, 0.25>;
-using op_scale_log      = op_scale<unary_op::LOG, 3.0>;
 using op_scale_rcp      = op_scale<unary_op::RCP, 1.0>;
+// A real alpha makes the complex iterations settle on the real axis, where the imaginary parts underflow
+// to subnormals and the timing depends on the run length. A complex alpha keeps the fixed point off the axis.
+using op_scale_sqrt = op_scale<unary_op::SQRT, 1.0, 0.5>;
+using op_scale_exp  = op_scale<unary_op::EXP, 0.25, 0.125>;
+using op_scale_log  = op_scale<unary_op::LOG, 3.0, 1.5>;
 
 using op_ew_sum     = op_elementwise<binary_op::SUM, 1.0, 0.5>;
 using op_ew_prod    = op_elementwise<binary_op::PROD, 2.0, 1.0>;
