@@ -62,8 +62,7 @@ namespace nda::mem::detail {
     return a.data() == b.data() and a.shape() == b.shape() and a.indexmap().strides() == b.indexmap().strides();
   }
 
-  /// Classify the aliasing between two array or view buffers.
-  /// @pre Distinct indices of the destination `a` must refer to distinct elements.
+  // Classify two buffers assuming the destination does not overlap itself.
   template <MemoryArray A, MemoryArray B>
   [[nodiscard]] aliasing buffer_aliasing(A const &a, B const &b) {
     // Distinct owning arrays have disjoint storage.
@@ -126,12 +125,20 @@ namespace nda::mem {
   using detail::aliasing;
 
   /**
-   * @brief Check how an array or expression shares memory with the destination.
+   * @ingroup mem_utils
+   * @brief Check whether an array, view or expression shares memory with the destination.
    *
-   * @details Returns `disjoint` for separate storage, `in_place` for identical element mappings
-   * and `may_overlap` otherwise. For mapped functions only explicit operands are checked.
+   * @details For arithmetic and mapped expressions, only explicit operands are checked.
+   * For arrays of arrays, only the outer buffers are compared.
+   * Disjoint slices such as the even and odd elements of an array can give `may_overlap`.
    *
-   * @pre Distinct destination indices refer to distinct elements.
+   * @param dst Destination array or view.
+   * @param src Source array, view or expression.
+   * @retval disjoint All operands are known to be disjoint from `dst`.
+   * @retval in_place At least one operand overlaps `dst` and all overlapping operands have the same element mapping as `dst`.
+   * @retval may_overlap An operand may overlap `dst` with a different element mapping.
+   *
+   * @pre The destination must not overlap itself.
    */
   template <MemoryArray D, Array A>
   [[nodiscard]] aliasing detect_aliasing(D const &dst, A const &src) {

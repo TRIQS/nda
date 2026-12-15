@@ -37,6 +37,7 @@ Find below an itemized list of changes in this release.
 * Add nda::AnyOf concept to nda/concepts.hpp
 * Fix nda::CallableWithLongs concept for gcc13/14
 * Redefine `is_contiguous`/`is_strided_1d` and introduce `has_positive_strides` in nda::idx_map
+* Add `nda::mem::detect_aliasing` to check for memory overlap in arrays, views and lazy expressions
 * Fix bug in assignment of a contiguous range to a view and disallow assignment to const arrays/views
 * Fix ambiguous-assignment-operator issue, fix issues with 1D strided views with negative strides, and add tests
 * Fix issue with nda::reshape/nda::flatten for arbitrary layouts and change the default shape/strides of nda::idx_map
@@ -139,6 +140,7 @@ Find below an itemized list of changes in this release.
 
 ### python support
 * Add c2py converters and additional files into `nda/c2py`
+* Preserve negative strides when converting NumPy arrays to NDA views with c2py and cpp2py
 * Remove any pybind11 references
 
 ### docker

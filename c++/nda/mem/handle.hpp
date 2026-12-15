@@ -338,7 +338,7 @@ namespace nda::mem {
      */
     [[nodiscard]] long size() const noexcept { return _size; }
 
-    /// The base address identifies the allocation and follows it when the handle is moved.
+    /// Return the base address of the heap allocation, or `nullptr` for a null handle.
     [[nodiscard]] void const *alloc_id() const noexcept { return _data; }
   };
 
@@ -469,7 +469,7 @@ namespace nda::mem {
      */
     static constexpr long size() noexcept { return Size; }
 
-    /// Each stack handle has its own inline buffer.
+    /// Return the address of the inline buffer.
     [[nodiscard]] void const *alloc_id() const noexcept { return buffer.data(); }
   };
 
@@ -741,7 +741,7 @@ namespace nda::mem {
      */
     [[nodiscard]] long size() const noexcept { return _size; }
 
-    /// Return the start of the inline buffer or heap allocation.
+    /// Return the start of the inline buffer or heap allocation, or `nullptr` for a null handle.
     [[nodiscard]] void const *alloc_id() const noexcept { return _data; }
   };
 
@@ -848,7 +848,7 @@ namespace nda::mem {
      */
     [[nodiscard]] long size() const noexcept { return _size; }
 
-    /// Shared handles can point to different offsets in the same allocation, so its identity is unknown.
+    /// Return `nullptr` since shared handles can point to different offsets in the same allocation.
     [[nodiscard]] static constexpr void const *alloc_id() noexcept { return nullptr; }
   };
 
@@ -958,7 +958,7 @@ namespace nda::mem {
      */
     [[nodiscard]] T *data() const noexcept { return _data; }
 
-    /// Return the original allocation's base address, or nullptr if unknown.
+    /// Return the original allocation's base address, or `nullptr` if unknown.
     [[nodiscard]] void const *alloc_id() const noexcept { return _alloc; }
   };
 
