@@ -5,7 +5,8 @@
 # Revisions come from the environment. Jenkins PR build: CHANGE_TARGET (baseline,
 # target branch tip) and CHANGE_ID (candidate, the PR head). Local: BASELINE_REF and
 # CANDIDATE_REF (default: the checked-out branch). WORKSPACE defaults to this checkout,
-# WORKSPACE_TMP to /tmp and BENCHMARK_WORKERS to 12.
+# WORKSPACE_TMP to /tmp. Arguments are passed on to compare.py, for example
+# --filter '/add/' --workers 20 (this script's default: --workers 12).
 set -eu
 WORKSPACE=${WORKSPACE:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}
 WORKSPACE_TMP=${WORKSPACE_TMP:-/tmp}
@@ -45,9 +46,7 @@ for side in candidate baseline; do
   sh "$WORKSPACE/tools/benchmarks/build-benchmarks.sh" "$root/$side-source" "$root/$side-build"
 done
 
-set --
-[ -z "${BENCHMARK_FILTER:-}" ] || set -- --filter "$BENCHMARK_FILTER"
 python3 "$WORKSPACE/tools/benchmarks/compare.py" \
   --baseline-build "$root/baseline-build" --candidate-build "$root/candidate-build" \
   --outdir "$WORKSPACE/benchmark-results" \
-  --workers "${BENCHMARK_WORKERS:-12}" "$@"
+  --workers 12 "$@"

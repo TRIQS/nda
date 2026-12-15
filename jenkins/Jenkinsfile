@@ -123,7 +123,7 @@ def runBenchmarkComparison = {
     catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
       try {
         try {
-          sh 'sh tools/benchmarks/compare-benchmarks.sh'
+          sh 'sh tools/benchmarks/compare-benchmarks.sh --workers 20'
         } finally {
           /* A comparison with failed launches still has measured cases to draw. */
           if (fileExists('benchmark-results/comparison.json'))
@@ -210,9 +210,7 @@ catchError {
         // Hyperthreading is disabled on the benchmark node, so each CPU is a distinct physical core.
         runPod(tag: 'ubuntu-gcc', cpus: 24, memory: '64Gi', exclusive: true) {
           checkout scm
-          withEnv(['BENCHMARK_WORKERS=20']) {
-            runBenchmarkComparison()
-          }
+          runBenchmarkComparison()
           postBenchmarkComment()
         }
       }

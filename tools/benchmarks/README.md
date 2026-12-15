@@ -95,7 +95,8 @@ python3 tools/benchmarks/compare.py --baseline-build build-baseline \
     --candidate-build build-candidate --outdir results
 ```
 
-Use `--help` on the Python scripts for filters, measurement rounds, and worker options.
+`compare-benchmarks.sh` passes its arguments on to `compare.py`. Use `--help` on the Python
+scripts for filters, measurement rounds, and worker options.
 
 ## Performance history
 
