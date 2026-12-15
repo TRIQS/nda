@@ -337,6 +337,9 @@ namespace nda::mem {
      * @return Number of elements of type `T` in the handled memory.
      */
     [[nodiscard]] long size() const noexcept { return _size; }
+
+    /// The base address identifies the allocation and follows it when the handle is moved.
+    [[nodiscard]] void const *alloc_id() const noexcept { return _data; }
   };
 
   /**
@@ -465,6 +468,9 @@ namespace nda::mem {
      * @return Number of elements of type `T` in the handled memory.
      */
     static constexpr long size() noexcept { return Size; }
+
+    /// Each stack handle has its own inline buffer.
+    [[nodiscard]] void const *alloc_id() const noexcept { return buffer.data(); }
   };
 
   /**
@@ -734,6 +740,9 @@ namespace nda::mem {
      * @return Number of elements of type `T` in the handled memory.
      */
     [[nodiscard]] long size() const noexcept { return _size; }
+
+    /// Return the start of the inline buffer or heap allocation.
+    [[nodiscard]] void const *alloc_id() const noexcept { return _data; }
   };
 
   /**
@@ -838,7 +847,21 @@ namespace nda::mem {
      * @return Number of elements of type `T` in the handled memory.
      */
     [[nodiscard]] long size() const noexcept { return _size; }
+
+    /// Shared handles can point to different offsets in the same allocation, so its identity is unknown.
+    [[nodiscard]] static constexpr void const *alloc_id() noexcept { return nullptr; }
   };
+
+  /// True if distinct handles of this type always have disjoint storage.
+  /// Views and shared handles can still refer to an owner's storage.
+  template <typename H>
+  inline constexpr bool owns_storage_exclusively_v = false;
+  template <typename T, Allocator A>
+  inline constexpr bool owns_storage_exclusively_v<handle_heap<T, A>> = true;
+  template <typename T, size_t Size>
+  inline constexpr bool owns_storage_exclusively_v<handle_stack<T, Size>> = true;
+  template <typename T, size_t Size>
+  inline constexpr bool owns_storage_exclusively_v<handle_sso<T, Size>> = true;
 
   /**
    * @brief A non-owning handle for a memory block on the heap.
@@ -857,6 +880,9 @@ namespace nda::mem {
 
     // Pointer to the start of the actual data.
     T *_data = nullptr;
+
+    // A slice can start partway through its owner's allocation.
+    void const *_alloc = nullptr;
 
     public:
     /// Value type of the data.
@@ -895,6 +921,7 @@ namespace nda::mem {
                and std::is_same_v<const value_type, const typename H::value_type>)
     handle_borrowed(H const &h, long offset = 0) noexcept : _data(h.data() + offset) {
       if constexpr (std::is_same_v<H, handle_heap<T0>>) _parent = &h;
+      if constexpr (requires { h.alloc_id(); }) _alloc = h.alloc_id();
     }
 
     /**
@@ -930,6 +957,9 @@ namespace nda::mem {
      * @return Pointer to the start of the handled memory.
      */
     [[nodiscard]] T *data() const noexcept { return _data; }
+
+    /// Return the original allocation's base address, or nullptr if unknown.
+    [[nodiscard]] void const *alloc_id() const noexcept { return _alloc; }
   };
 
   /** @} */

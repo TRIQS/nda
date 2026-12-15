@@ -92,6 +92,12 @@ H check_handle() {
 
   // create handle
   H handle(size);
+  static_assert(mem::owns_storage_exclusively_v<H>);
+  using borrowed_t = mem::handle_borrowed<value_t>;
+  static_assert(not mem::owns_storage_exclusively_v<borrowed_t>);
+  borrowed_t slice{handle, 1};
+  EXPECT_EQ(slice.alloc_id(), handle.data());
+  EXPECT_EQ(borrowed_t{slice.data()}.alloc_id(), nullptr);
 
   // set memory in handle
   for (int i = 0; i < handle.size(); ++i) { handle[i] = static_cast<value_t>(i); }
@@ -99,6 +105,8 @@ H check_handle() {
   // check copy operations
   H copy1(handle), copy2{};
   copy2 = handle;
+  EXPECT_NE(copy1.alloc_id(), handle.alloc_id());
+  EXPECT_NE(copy2.alloc_id(), handle.alloc_id());
 #ifdef __clang__
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wself-assign-overloaded"
@@ -119,6 +127,8 @@ H check_handle() {
   // check move operations
   H move1(std::move(copy2)), move2{};
   move2 = std::move(copy1);
+  EXPECT_EQ(move1.alloc_id(), move1.data());
+  EXPECT_EQ(move2.alloc_id(), move2.data());
   EXPECT_EQ(handle.size(), move1.size());
   EXPECT_EQ(handle.size(), move2.size());
   std::swap(handle, handle); // check self swap
@@ -454,6 +464,10 @@ TEST(NDA, MemoryHandleShared) {
   mem::handle_heap<int> h{10};
 
   mem::handle_shared<int> s{h};
+  static_assert(mem::OwningHandle<decltype(s)>);
+  static_assert(not mem::owns_storage_exclusively_v<decltype(s)>);
+  EXPECT_EQ(s.alloc_id(), nullptr);
+  EXPECT_EQ(mem::handle_borrowed<int>{s}.alloc_id(), nullptr);
   EXPECT_EQ(s.refcount(), 2);
 
   s = mem::handle_shared<int>{h};
