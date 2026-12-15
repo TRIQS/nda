@@ -12,7 +12,6 @@ previous measured commit go to history.json; history-charts.py draws them (needs
 """
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import importlib
 import json
 import math
@@ -125,14 +124,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('start', help='first commit of the range (included)')
     parser.add_argument('end', help='last commit of the range (included)')
-    parser.add_argument('--filter', help='Google Benchmark regex selecting the cases (default: all)')
-    parser.add_argument('--rounds', type=int, default=6, help='launches per commit and case, even (default: %(default)s)')
-    parser.add_argument('--workers', type=int, help='cases measured in parallel on distinct cores (default: all physical cores)')
-    parser.add_argument('--no-pin', action='store_true', help='disable CPU pinning')
     parser.add_argument('--outdir', type=Path, help='results directory (default: history-results/<start>..<end>)')
-    args = parser.parse_args(argv)
-    if args.rounds < 2 or args.rounds % 2:
-        parser.error('--rounds must be even and at least 2')
+    args = common.parse_measurement_arguments(parser, argv, default_rounds=6)
 
     try:  # before the builds: pinning needs numactl
         cpus = common.worker_cpus(args.workers, pin=not args.no_pin)
@@ -187,13 +180,7 @@ def main(argv=None):
     history['settings'].update(workers=len(cpus), cpus=cpus)
     print(f'{len(cases)} cases across {len(binaries)} commits on {len(cpus)} workers', flush=True)
     log = common.output_logger(outdir / 'output.log')
-    def run_worker(worker):
-        # A case's whole history stays on one core, as in the two-build comparison.
-        return [measure_case(key, binaries, cpus[worker], args.rounds, log) for key in cases[worker::len(cpus)]]
-
-    with ThreadPoolExecutor(max_workers=len(cpus)) as executor:
-        for measured in executor.map(run_worker, range(len(cpus))):
-            history['cases'].extend(measured)
+    history['cases'] += common.measure_on_workers(cases, cpus, lambda key, cpu: measure_case(key, binaries, cpu, args.rounds, log))
     history['finished_at'] = common.timestamp()
     common.write_json(history_path, history)
     print(f'Results: {history_path}', flush=True)

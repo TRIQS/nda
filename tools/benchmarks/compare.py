@@ -2,7 +2,6 @@
 """Compare two built NDA benchmark suites in alternating paired rounds."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import subprocess
 import sys
@@ -33,14 +32,7 @@ def main(argv=None):
     parser.add_argument('--baseline-build', type=Path, required=True)
     parser.add_argument('--candidate-build', type=Path, required=True)
     parser.add_argument('--outdir', type=Path, default=Path('benchmark-results'))
-    parser.add_argument('--rounds', type=int, default=12, help='rounds per case, even (default: %(default)s)')
-    parser.add_argument('--filter', help='Google Benchmark regex selecting the cases (default: all)')
-    parser.add_argument('--workers', type=int,
-                        help='number of cases measured in parallel on distinct cores (default: all physical cores)')
-    parser.add_argument('--no-pin', action='store_true', help='disable CPU pinning for local testing')
-    args = parser.parse_args(argv)
-    if args.rounds < 2 or args.rounds % 2:
-        parser.error('--rounds must be even and at least 2')
+    args = common.parse_measurement_arguments(parser, argv, default_rounds=12)
     outdir = args.outdir.resolve()
     outdir.mkdir(parents=True, exist_ok=True)
     log = common.output_logger(outdir / 'output.log')
@@ -64,14 +56,7 @@ def main(argv=None):
         cpus = common.worker_cpus(args.workers, pin=not args.no_pin)[:len(matched)]
         results['settings'].update(workers=len(cpus), cpus=cpus)
         print(f'{len(matched)} cases on {len(cpus)} workers', flush=True)
-
-        def run_worker(index):
-            # Every len(cpus)-th case, all on this worker's CPU: both sides and all rounds of a case on the same core.
-            return [compare_case(key, binaries, cpus[index], args.rounds, log) for key in matched[index::len(cpus)]]
-
-        with ThreadPoolExecutor(max_workers=len(cpus)) as executor:
-            for cases in executor.map(run_worker, range(len(cpus))):
-                results['cases'] += cases
+        results['cases'] += common.measure_on_workers(matched, cpus, lambda key, cpu: compare_case(key, binaries, cpu, args.rounds, log))
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         results['error'] = str(exc)
         log('Comparison failed', str(exc))

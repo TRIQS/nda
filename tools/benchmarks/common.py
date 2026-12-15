@@ -1,5 +1,6 @@
 """Running Google Benchmark binaries pinned to CPUs, and reading case names."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
 import os
@@ -31,6 +32,18 @@ def write_json(path, value):
 def run(command, **kw):
     """The stripped standard output of command; raises subprocess.CalledProcessError when it fails."""
     return subprocess.run(command, capture_output=True, text=True, check=True, **kw).stdout.strip()
+
+
+def parse_measurement_arguments(parser, argv, default_rounds):
+    """Parse argv with parser and the options that compare.py and history.py share."""
+    parser.add_argument('--rounds', type=int, default=default_rounds, help='rounds per case, even (default: %(default)s)')
+    parser.add_argument('--filter', help='Google Benchmark regex selecting the cases (default: all)')
+    parser.add_argument('--workers', type=int, help='number of cases measured in parallel on distinct cores (default: all physical cores)')
+    parser.add_argument('--no-pin', action='store_true', help='disable CPU pinning for local testing')
+    args = parser.parse_args(argv)
+    if args.rounds < 2 or args.rounds % 2:
+        parser.error('--rounds must be even and at least 2')
+    return args
 
 
 def find_binaries(bindir):
@@ -115,6 +128,16 @@ def measure_in_rounds(binaries, name, cpu, rounds, log):
         for label in order if index % 2 == 0 else order[::-1]:  # alternate the direction: no binary always precedes its neighbour
             times[label].append(launch(label, f'round-{index + 1}'))
     return {label: times[label] for label in binaries if label not in errors}, errors
+
+
+def measure_on_workers(cases, cpus, measure_case):
+    """The results of measure_case(case, cpu) for all cases, measured on one worker thread per CPU. A worker takes
+    every len(cpus)-th case, all on its CPU: every launch of a case runs on the same core."""
+    def run_worker(index):
+        return [measure_case(case, cpus[index]) for case in cases[index::len(cpus)]]
+
+    with ThreadPoolExecutor(max_workers=len(cpus)) as executor:
+        return [result for results in executor.map(run_worker, range(len(cpus))) for result in results]
 
 
 # The C++ type behind each value-type tag of nda::bench::type_tag (benchmarks/tracked/bench_inputs.hpp), in the order
