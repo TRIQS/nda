@@ -7,7 +7,6 @@
 
 #include "./bench_inputs.hpp"
 #include <benchmark/benchmark.h>
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <set>
@@ -19,37 +18,12 @@
 
 namespace nda::bench {
 
-  template <nda::ArrayOrScalar LHS, nda::ArrayOrScalar RHS>
-  auto product_shape(LHS const &a, RHS const &b) {
-    if constexpr (nda::Scalar<LHS>) {
-      return b.shape();
-    } else if constexpr (nda::Scalar<RHS>) {
-      return a.shape();
-    } else if constexpr (nda::get_algebra<LHS> == 'M' and nda::get_algebra<RHS> == 'M') {
-      return std::array{a.extent(0), b.extent(1)};
-    } else if constexpr (nda::get_algebra<LHS> == 'M' and nda::get_algebra<RHS> == 'V') {
-      return std::array{a.extent(0)};
-    } else {
-      return a.shape();
-    }
-  }
-
   // Ops inherit these and override only what they do not support.
   struct op_defaults {
     static constexpr bool supports_complex = true;
     static constexpr bool supports_rank2   = true;
     static constexpr bool supports_rank3   = true;
     static constexpr bool supports_matrix  = true;
-
-    // At least one of them has to be Array.
-    template <nda::ArrayOrScalar First, nda::ArrayOrScalar... Rest>
-    static auto result_shape(First const &first, Rest const &...rest) {
-      if constexpr (nda::Array<First>) {
-        return first.shape();
-      } else {
-        return result_shape(rest...);
-      }
-    }
   };
 
   // Input ids leave out the value range, so two registrations can share a name; the tools select cases by name.
@@ -63,7 +37,7 @@ namespace nda::bench {
   // Template parameters:
   //   ValueType: the element/scalar type shared by all inputs, e.g. double or std::complex<double>.
   //   Operation: a type providing static op(args...) and the supports_* flags, usually by inheriting
-  //              op_defaults. result_shape(args...) supplies the output shape when storage is reused.
+  //              op_defaults.
   //              An operation with a static target index instead provides op(output, args...).
   //   Inputs...: one descriptor per argument, in op's argument order, e.g. array_input<2>,
   //              scalar_input<>, matrix_input<>, or row_slice<matrix_input<>>.
@@ -88,7 +62,7 @@ namespace nda::bench {
   //   - Operation::target present: copy that argument into an owning output once, then repeatedly
   //     call op(output, args...). All original arguments are still passed, including the target.
   //   - Array expression/view/reference returned: allocate and initialize an owning output once
-  //     using result_shape(args...), then evaluate output() = op(args...) each iteration.
+  //     with the shape of op(args...), then evaluate output() = op(args...) each iteration.
   //   - Scalar or owning array returned: assign output = op(args...) each iteration; allocations
   //     performed inside op are therefore part of the measured work.
   //
@@ -162,8 +136,8 @@ namespace nda::bench {
     template <typename ResultType>
     void run_with_reused_output() {
       auto benchmark_arguments_copy = benchmark_arguments;
-      // Discover the shape without executing eager subexpressions such as matrix A * B + C.
-      auto shape = std::apply([](auto const &...args) { return Operation::result_shape(args...); }, benchmark_arguments_copy);
+      // The expression knows its shape. An eager subexpression, such as the matrix A * B in A * B + C, is evaluated for it.
+      auto shape = std::apply([](auto const &...args) { return Operation::op(args...).shape(); }, benchmark_arguments_copy);
       nda::get_regular_t<ResultType> output(shape);
       output() = nda::get_value_t<ResultType>{}; // fault the pages in before the clock starts
       for (auto s : state) {

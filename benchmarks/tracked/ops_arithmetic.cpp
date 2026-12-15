@@ -19,29 +19,18 @@ struct op_add : op_defaults {
   static decltype(auto) op(auto const &A, auto const &B) { return A + B; }
 };
 struct op_mul : op_defaults {
-  static auto result_shape(auto const &A, auto const &B) { return nda::bench::product_shape(A, B); }
   static decltype(auto) op(auto const &A, auto const &B) { return A * B; }
 };
 struct op_div : op_defaults {
-  static auto result_shape(auto const &A, auto const &B) { return nda::bench::product_shape(A, B); }
   static decltype(auto) op(auto const &A, auto const &B) { return A / B; }
 };
 struct op_hadamard : op_defaults {
   static decltype(auto) op(auto const &A, auto const &B) { return hadamard(A, B); }
 };
-struct op_product_shape : op_defaults {
-  static auto result_shape(auto const &A, auto const &B, auto const &C) {
-    if constexpr (nda::Scalar<decltype(A)> and nda::Scalar<decltype(B)>) {
-      return C.shape();
-    } else {
-      return nda::bench::product_shape(A, B);
-    }
-  }
-};
-struct op_fma : op_product_shape {
+struct op_fma : op_defaults {
   static decltype(auto) op(auto const &A, auto const &B, auto const &C) { return A * B + C; }
 };
-struct op_fms : op_product_shape {
+struct op_fms : op_defaults {
   static decltype(auto) op(auto const &A, auto const &B, auto const &C) { return A * B - C; }
 };
 struct op_addsub : op_defaults {
