@@ -11,12 +11,9 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <tuple>
-#include <type_traits>
-#include <utility>
 
 namespace nda::bench {
   // Explicit value types for one registration; every operand uses the same type.
@@ -156,11 +153,10 @@ namespace nda::bench {
     }
   };
 
-  template <typename Input, std::int32_t Axis, std::int64_t Step, std::int64_t Start = 0>
-  struct slice_input {
-    static_assert(Axis >= 0, "Slice axis must be nonnegative");
+  // Every Step-th row of a rank-2 input, as a strided view of the data that the input owns.
+  template <typename Input, std::int64_t Step = 2>
+  struct row_slice {
     static_assert(Step > 0, "Slice step must be positive");
-    static_assert(Start >= 0, "Slice start must be nonnegative");
 
     template <typename ValueType>
     using input_type = typename Input::template input_type<ValueType>;
@@ -175,37 +171,13 @@ namespace nda::bench {
     }
 
     static std::string id() {
-      return Input::id() + ".slice(axis=" + std::to_string(Axis) + ",start=" + std::to_string(Start) + ",step=" + std::to_string(Step) + ")";
+      return Input::id() + ".slice(axis=0,start=0,step=" + std::to_string(Step) + ")";
     }
 
     template <typename InputDataType>
     static auto get_benchmark_argument(InputDataType &input_data) {
-      auto &&a = Input::get_benchmark_argument(input_data);
-      using OperandType = decltype(a);
-      static constexpr int rank = nda::get_rank<OperandType>;
-
-      static constexpr bool owns_memory    = nda::is_regular_v<std::remove_cvref_t<OperandType>>;
-      static constexpr bool is_lvalue      = std::is_lvalue_reference_v<OperandType>;
-      static constexpr bool lifetime_valid = not owns_memory or is_lvalue;
-      static constexpr bool axis_in_bounds = Axis < rank;
-
-      // A temporary owning array would be destroyed on return, leaving the slice dangling.
-      static_assert(lifetime_valid, "Input::get_benchmark_argument must return owning arrays by lvalue reference when used with slice_input");
-      static_assert(axis_in_bounds, "Slice axis exceeds input rank");
-      auto const axis_extent = a.extent(Axis);
-      if (Start >= axis_extent) { throw std::invalid_argument("Slice is empty at this benchmark size"); }
-
-      auto range_for_dimension = [&]<std::size_t Dimension>() {
-        if constexpr (Dimension == Axis) {
-          return nda::range(Start, axis_extent, Step);
-        } else {
-          return nda::range::all;
-        }
-      };
-
-      return [&]<std::size_t... Dimensions>(std::index_sequence<Dimensions...>) {
-        return a(range_for_dimension.template operator()<Dimensions>()...);
-      }(std::make_index_sequence<rank>{});
+      auto &a = Input::get_benchmark_argument(input_data);
+      return a(nda::range(0, a.extent(0), Step), nda::range::all);
     }
   };
 
@@ -215,16 +187,6 @@ namespace nda::bench {
   template <typename Layout = nda::C_layout, auto Lower = 1.0, auto Upper = 2.0>
   using vector_input = array_input<1, 'V', Layout, Lower, Upper>;
 
-  template <typename Input, std::int64_t Step = 2, std::int64_t Start = 0>
-  using row_slice = slice_input<Input, 0, Step, Start>;
-
-  template <typename Input, std::int64_t Step = 2, std::int64_t Start = 0>
-  using col_slice = slice_input<Input, 1, Step, Start>;
-
-  using types_real    = types<float, double>;
-  using types_complex = types<std::complex<float>, std::complex<double>>;
-  using types_single  = types<float, std::complex<float>>;
-  using types_double  = types<double, std::complex<double>>;
-  using types_all     = types<float, double, std::complex<float>, std::complex<double>>;
+  using types_double = types<double, std::complex<double>>;
 
 } // namespace nda::bench
