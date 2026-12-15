@@ -43,6 +43,7 @@ PANEL_WIDTH = 3.6             # with up to two value types
 PANEL_HEIGHT = 3.3
 EXTRA_WIDTH, EXTRA_HEIGHT = 0.8, 0.6  # added to the panels' total width and height
 TITLE_TOP, LEGEND_TOP, PANELS_TOP = 0.1, 0.32, 0.65  # the title, then the legend below it, top left: offsets from the top
+TITLE_LEFT = 0.01             # the left end of the title, as a fraction of the figure width
 
 # Font sizes, in points
 BAR_LABEL_FONT = 6.3
@@ -116,8 +117,11 @@ def draw_suite(path, suite, cases, title, floor):
         ax.set_ylabel('speedup (log)')
     handles = [plt.Rectangle((0, 0), 1, 1, color=PALETTE[vt], label=common.value_type_label(vt)) for vt in value_types]
     height = fig.get_figheight()
-    fig.suptitle(f'{title}, Benchmark: {suite}', x=0.01, y=1 - TITLE_TOP / height, ha='left', va='top', fontsize=TITLE_FONT,
-                 fontweight='bold')
+    suptitle = fig.suptitle(f'{title}, Benchmark: {suite}', x=TITLE_LEFT, y=1 - TITLE_TOP / height, ha='left', va='top',
+                            fontsize=TITLE_FONT, fontweight='bold')
+    # The title is wider than a chart with one or two panels: widen the figure then, or the title is cut off.
+    title_width = suptitle.get_window_extent().width / fig.dpi  # in inches
+    fig.set_figwidth(max(fig.get_figwidth(), title_width / (1 - 2 * TITLE_LEFT)))
     fig.legend(handles=handles, frameon=False, loc='upper left', bbox_to_anchor=(0.005, 1 - LEGEND_TOP / height),
                ncol=len(handles), fontsize=LEGEND_FONT)
     fig.tight_layout(rect=(0, 0, 1, 1 - PANELS_TOP / height))
