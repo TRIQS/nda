@@ -12,6 +12,23 @@
 using nda::range;
 using nda::mem::detail::buffer_aliasing;
 
+TEST(NDA, BufferAliasingOwners) {
+  using nda::mem::detail::is_owning_array_v;
+  nda::array<int, 1> a(3), empty;
+  nda::stack_array<int, 3> stack;
+  static_assert(is_owning_array_v<decltype(a)>);
+  static_assert(is_owning_array_v<decltype(stack)>);
+  static_assert(is_owning_array_v<nda::array<int, 1, nda::C_layout, nda::sso<4>>>);
+  static_assert(not is_owning_array_v<decltype(a())>);
+  EXPECT_FALSE(buffer_aliasing(empty, empty));
+  EXPECT_FALSE(buffer_aliasing(a, stack));
+  EXPECT_TRUE(buffer_aliasing(a, a()));
+
+  nda::array<int, 1, nda::C_layout, nda::shared> shared(a.indexmap(), a.storage());
+  static_assert(not is_owning_array_v<decltype(shared)>);
+  EXPECT_TRUE(buffer_aliasing(a, shared));
+}
+
 TEST(NDA, BufferAliasing) {
   nda::array<int, 1> a(6), b(6);
   auto v = a(range(1, 4));

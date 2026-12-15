@@ -10,10 +10,13 @@
 
 #pragma once
 
+#include "./handle.hpp"
 #include "../concepts.hpp"
+#include "../declarations.hpp"
 #include "../traits.hpp"
 
 #include <functional>
+#include <type_traits>
 
 namespace nda::mem::detail {
 
@@ -43,9 +46,18 @@ namespace nda::mem::detail {
       return nullptr;
   }
 
+  template <MemoryArray A>
+  inline constexpr bool is_owning_array_v = is_regular_v<A> and owns_storage_exclusively_v<typename A::storage_t> and Scalar<get_value_t<A>>;
+
   /// Check if the buffers of two arrays or views may overlap.
   template <MemoryArray A, MemoryArray B>
   [[nodiscard]] bool buffer_aliasing(A const &a, B const &b) {
+    // Distinct owning arrays have disjoint storage.
+    if constexpr (is_owning_array_v<A> and is_owning_array_v<B>) {
+      if constexpr (std::is_same_v<A, B>) return &a == &b and a.size() != 0;
+      return false;
+    }
+
     auto id_a = get_alloc_id(a);
     auto id_b = get_alloc_id(b);
     if (id_a and id_b and id_a != id_b) return false;
