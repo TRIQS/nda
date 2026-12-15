@@ -10,10 +10,16 @@ import os
 import sys
 
 from wrap_basic import MemberAccess, make_arr, make_arr_arr, size_arr, size_arr_v, size_arr_cv, size_arr_arr, size_arr_arr_v, size_arr_arr_cv, multby2, multby2_d
+from wrap_basic import view_stride
 
 import numpy as np
 
 class test_wrap_basic(unittest.TestCase):
+
+    def test_negative_stride(self):
+        a = np.arange(6.0)
+        self.assertEqual(view_stride(a[::-1]), -1)
+        self.assertEqual(view_stride(a[::-2]), -2)
 
     def test_basic(self): 
 

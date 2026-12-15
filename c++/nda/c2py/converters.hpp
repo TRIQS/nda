@@ -99,7 +99,9 @@ namespace c2py {
       std::array<long, R> extents, strides;
       for (int u = 0; u < R; ++u) {
         extents[u] = p.extents[u];
-        strides[u] = p.strides[u] / sizeof(T);
+        // numpy strides can be negative: divided by the unsigned sizeof(T), -8 bytes would wrap around to a huge stride (2^61 - 1
+        // for double) that reaches the right elements only because address arithmetic wraps around too
+        strides[u] = p.strides[u] / long(sizeof(T));
       }
       return view_t{{extents, strides}, static_cast<T *>(p.data)};
     }
