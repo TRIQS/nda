@@ -20,13 +20,19 @@
 #include <tuple>
 #include <type_traits>
 
-namespace nda::mem::detail {
+namespace nda::mem {
 
-  /// Aliasing between the buffers of an element-wise assignment.
+  /// @ingroup mem_utils
+  /// @brief Result of nda::mem::detect_aliasing.
   enum class aliasing { disjoint = 0, in_place = 1 << 0, may_overlap = in_place | (1 << 1) };
 
-  /// Return the more restrictive of two aliasing results.
+  /// @ingroup mem_utils
+  /// @brief Return the more restrictive of two aliasing results.
   [[nodiscard]] constexpr aliasing operator|(aliasing lhs, aliasing rhs) noexcept { return aliasing(int(lhs) | int(rhs)); }
+
+} // namespace nda::mem
+
+namespace nda::mem::detail {
 
   // Address range [begin, end) of a nonempty array or view.
   struct address_range {
@@ -121,8 +127,6 @@ namespace nda::mem::detail {
 } // namespace nda::mem::detail
 
 namespace nda::mem {
-
-  using detail::aliasing;
 
   /**
    * @ingroup mem_utils

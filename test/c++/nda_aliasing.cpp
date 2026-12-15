@@ -12,66 +12,64 @@
 
 using nda::range;
 using nda::mem::aliasing;
-using nda::mem::detail::aliasing_of;
-using nda::mem::detail::buffer_aliasing;
+using nda::mem::detect_aliasing;
 
-TEST(NDA, BufferAliasingOwners) {
-  using nda::mem::detail::is_owning_array_v;
-  nda::array<int, 1> a(3), empty;
+TEST(NDA, AliasingOwners) {
+  nda::array<int, 1> a(3), b(3), empty;
   nda::stack_array<int, 3> stack;
-  static_assert(is_owning_array_v<decltype(a)>);
-  static_assert(is_owning_array_v<decltype(stack)>);
-  static_assert(is_owning_array_v<nda::array<int, 1, nda::C_layout, nda::sso<4>>>);
-  static_assert(not is_owning_array_v<decltype(a())>);
-  EXPECT_EQ(buffer_aliasing(empty, empty), aliasing::disjoint);
-  EXPECT_EQ(buffer_aliasing(a, stack), aliasing::disjoint);
-  EXPECT_EQ(buffer_aliasing(a, a()), aliasing::in_place);
-
+  nda::array<int, 1, nda::C_layout, nda::sso<4>> small(3);
   nda::array<int, 1, nda::C_layout, nda::shared> shared(a.indexmap(), a.storage());
-  static_assert(not is_owning_array_v<decltype(shared)>);
-  EXPECT_EQ(buffer_aliasing(a, shared), aliasing::in_place);
+
+  EXPECT_EQ(detect_aliasing(empty, empty), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(a, b), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(a, stack), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(a, small), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(a, a), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(a, a()), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(a, shared), aliasing::in_place);
 }
 
-TEST(NDA, BufferAliasing) {
-  nda::array<int, 1> a(6), b(6);
+TEST(NDA, AliasingSlices) {
+  nda::array<int, 1> a(6);
   auto v = a(range(1, 4));
-  EXPECT_EQ(buffer_aliasing(a, a), aliasing::in_place);
-  EXPECT_EQ(buffer_aliasing(a, b), aliasing::disjoint);
-  EXPECT_EQ(buffer_aliasing(v, a(range(1, 4))), aliasing::in_place);
-  EXPECT_EQ(buffer_aliasing(v, a(range(3, 6))), aliasing::may_overlap);
-  EXPECT_EQ(buffer_aliasing(v, a(range(4, 6))), aliasing::disjoint);
-  EXPECT_EQ(buffer_aliasing(v, a(range(2, 2))), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(v, a(range(1, 4))), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(v, a(range(3, 6))), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(v, a(range(4, 6))), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(v, a(range(2, 2))), aliasing::disjoint);
+
+  auto even = a(range(0, 6, 2)), odd = a(range(1, 6, 2));
+  EXPECT_EQ(detect_aliasing(even, odd), aliasing::may_overlap);
 }
 
-TEST(NDA, BufferAliasingRawPointer) {
+TEST(NDA, AliasingRawPointer) {
   nda::array<int, 1> a(6);
   nda::array_view<int, 1> raw({2}, a.data() + 1);
-  EXPECT_EQ(buffer_aliasing(a, raw), aliasing::may_overlap);
-  EXPECT_EQ(buffer_aliasing(raw, a(range(3, 6))), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(a, raw), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(raw, a(range(3, 6))), aliasing::disjoint);
 
   auto bytes = std::as_bytes(std::span{a.data(), 1});
   nda::array_const_view<std::byte, 1> last_byte({1}, &bytes.back());
-  EXPECT_EQ(buffer_aliasing(a(range(0, 1)), last_byte), aliasing::may_overlap);
-  EXPECT_EQ(buffer_aliasing(a(range(1, 2)), last_byte), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(a(range(0, 1)), last_byte), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(a(range(1, 2)), last_byte), aliasing::disjoint);
 }
 
-TEST(NDA, BufferAliasingNegativeStride) {
+TEST(NDA, AliasingNegativeStride) {
   nda::array<int, 2> a(3, 4);
   auto v = a(range(2, 0, -1), range(1, 3));
-  EXPECT_EQ(buffer_aliasing(v, v), aliasing::in_place);
-  EXPECT_EQ(buffer_aliasing(v, a(1, range(0, 2))), aliasing::may_overlap);
-  EXPECT_EQ(buffer_aliasing(v, a(0, range::all)), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(v, v), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(v, a(1, range(0, 2))), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(v, a(0, range::all)), aliasing::disjoint);
 }
 
-TEST(NDA, BufferAliasingIndexMapping) {
+TEST(NDA, AliasingIndexMapping) {
   nda::array<int, 2> a(2, 2);
-  EXPECT_EQ(buffer_aliasing(a, nda::transpose(a)), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(a, nda::transpose(a)), aliasing::may_overlap);
 
   nda::array_const_view<int, 2> repeated({{2, 2}, {1, 1}}, a.data());
-  EXPECT_EQ(buffer_aliasing(a, repeated), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(a, repeated), aliasing::may_overlap);
 
   nda::array_view<int, 2> row({{1, 2}, {4, 1}}, a.data());
-  EXPECT_EQ(buffer_aliasing(row, a(range(0, 1), range::all)), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(row, a(range(0, 1), range::all)), aliasing::may_overlap);
 }
 
 TEST(NDA, AliasingCombination) {
@@ -84,40 +82,48 @@ TEST(NDA, AliasingExpressionOperands) {
   nda::array<int, 1> a(5), b(2);
   auto dst = a(range(1, 3)), adjacent = a(range(3, 5)), shifted = a(range(0, 2));
 
-  EXPECT_EQ(aliasing_of(dst, -adjacent), aliasing::disjoint);
-  EXPECT_EQ(aliasing_of(dst, -dst), aliasing::in_place);
-  EXPECT_EQ(aliasing_of(dst, -shifted), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(dst, -adjacent), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(dst, -dst), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(dst, -shifted), aliasing::may_overlap);
 
-  EXPECT_EQ(aliasing_of(dst, adjacent + b), aliasing::disjoint);
-  EXPECT_EQ(aliasing_of(dst, dst + 1), aliasing::in_place);
-  EXPECT_EQ(aliasing_of(dst, 2 * b - dst), aliasing::in_place);
-  EXPECT_EQ(aliasing_of(dst, b + shifted), aliasing::may_overlap);
-  EXPECT_EQ(aliasing_of(dst, shifted + b), aliasing::may_overlap);
-  EXPECT_EQ(aliasing_of(dst, adjacent + shifted), aliasing::may_overlap);
-  EXPECT_EQ(aliasing_of(dst, dst + shifted), aliasing::may_overlap);
-  EXPECT_EQ(aliasing_of(dst, b + (-dst)), aliasing::in_place);
-  EXPECT_EQ(aliasing_of(dst, -(b + shifted)), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(dst, adjacent + b), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(dst, b + 1), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(dst, dst + 1), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(dst, 2 * b - dst), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(dst, b + shifted), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(dst, shifted + b), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(dst, adjacent + shifted), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(dst, dst + a(range(0, 2))), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(dst, b + (-dst)), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(dst, -(b + shifted)), aliasing::may_overlap);
 }
 
 TEST(NDA, AliasingMappedExpressions) {
   nda::array<int, 1> a{1, 2, 3}, b{1, 0};
   auto dst = a(range(1, 3)), shifted = a(range(0, 2));
   auto add_three = nda::map([](int x, int y, int z) { return x + y + z; });
-  EXPECT_EQ(aliasing_of(dst, add_three(b, b, b)), aliasing::disjoint);
-  EXPECT_EQ(aliasing_of(dst, -add_three(b, dst + b, b)), aliasing::in_place);
-  EXPECT_EQ(aliasing_of(dst, add_three(b, dst, shifted)), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(dst, add_three(b, b, b)), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(dst, -add_three(b, dst + b, b)), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(dst, add_three(b, dst, shifted)), aliasing::may_overlap);
 
   auto scale = nda::map([factor = 2](int x) { return factor * x; });
-  EXPECT_EQ(aliasing_of(dst, scale(b)), aliasing::disjoint);
-  EXPECT_EQ(aliasing_of(dst, scale(dst)), aliasing::in_place);
-  EXPECT_EQ(aliasing_of(dst, scale(shifted)), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(dst, scale(b)), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(dst, scale(dst)), aliasing::in_place);
+  EXPECT_EQ(detect_aliasing(dst, scale(shifted)), aliasing::may_overlap);
 }
 
-TEST(NDA, DetectAliasing) {
-  using nda::mem::detect_aliasing;
-  nda::array<int, 1> a(4), b(3);
-  auto dst = a(range(1, 4));
-  EXPECT_EQ(detect_aliasing(dst, b + 1), aliasing::disjoint);
-  EXPECT_EQ(detect_aliasing(dst, dst + b), aliasing::in_place);
-  EXPECT_EQ(detect_aliasing(dst, dst + a(range(0, 3))), aliasing::may_overlap);
+TEST(NDA, AliasingAdapter) {
+  nda::array<int, 1> a(4), empty;
+  auto indices = [](long i) { return i; };
+  EXPECT_EQ(detect_aliasing(a, nda::array_adapter{a.shape(), indices}), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(empty, nda::array_adapter{empty.shape(), indices}), aliasing::disjoint);
+}
+
+TEST(NDA, AliasingNestedViews) {
+  nda::array<int, 1> a(4);
+  nda::array<nda::array_view<int, 1>, 1> x(1), y(1);
+  x(0).rebind(a());
+  y(0).rebind(a());
+  EXPECT_EQ(detect_aliasing(x, y), aliasing::disjoint);
+  EXPECT_EQ(detect_aliasing(x(0), y(0)), aliasing::in_place);
 }
