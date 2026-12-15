@@ -17,19 +17,10 @@ def compare_case(key, binaries, cpu, rounds, log):
     """One case on one CPU: a warm-up launch per side, then rounds rounds alternating which side goes first."""
     suite, name = key
     case = {'suite': suite, 'name': name, 'cpu': cpu}
-
-    def launch(side, label):
-        return common.measure(binaries[side][key], name, cpu, log, label)
-
-    try:
-        for side in ('candidate', 'baseline'):
-            launch(side, f'warmup-{side}')
-        times = {'baseline': [], 'candidate': []}
-        for index in range(rounds):
-            for side in ('candidate', 'baseline') if index % 2 == 0 else ('baseline', 'candidate'):
-                times[side].append(launch(side, f'round-{index + 1}-{side}'))
-    except RuntimeError as exc:
-        case.update(status='incomplete', error=str(exc))
+    sides = {side: binaries[side][key] for side in ('candidate', 'baseline')}
+    times, errors = common.measure_in_rounds(sides, name, cpu, rounds, log)
+    if errors:
+        case.update(status='incomplete', error='; '.join(errors.values()))
     else:
         case.update(stats.analyze(times['baseline'], times['candidate']), times_ns=times)
     speedup = f"{case['speedup']:.4f}x" if 'speedup' in case else 'unavailable'

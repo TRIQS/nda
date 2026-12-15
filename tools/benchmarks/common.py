@@ -95,6 +95,28 @@ def measure(binary, name, cpu, log, label):
     return row['cpu_time'] * NANOSECONDS[row['time_unit']]
 
 
+def measure_in_rounds(binaries, name, cpu, rounds, log):
+    """One case on one CPU: a warm-up launch per binary of binaries ({label: binary}), then rounds in which every
+    binary is launched once, in alternating order. Returns ({label: CPU times in ns}, {label: error}): a binary whose
+    launch failed (see output.log) is not launched again, and has an error in place of its times."""
+    times, errors = {label: [] for label in binaries}, {}
+
+    def launch(label, phase):  # the CPU time in ns, None when the launch failed
+        try:
+            return measure(binaries[label], name, cpu, log, f'{label}-{phase}')
+        except RuntimeError as exc:
+            errors[label] = str(exc)
+            return None
+
+    for label in binaries:
+        launch(label, 'warmup')
+    for index in range(rounds):
+        order = [label for label in binaries if label not in errors]
+        for label in order if index % 2 == 0 else order[::-1]:  # alternate the direction: no binary always precedes its neighbour
+            times[label].append(launch(label, f'round-{index + 1}'))
+    return {label: times[label] for label in binaries if label not in errors}, errors
+
+
 # The C++ type behind each value-type tag of nda::bench::type_tag (benchmarks/tracked/bench_inputs.hpp), in the order
 # reports and charts use.
 VALUE_TYPES = {'f64': 'double', 'c128': 'complex<double>', 'f32': 'float', 'c64': 'complex<float>'}

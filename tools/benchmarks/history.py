@@ -94,19 +94,8 @@ def measure_case(key, binaries, cpu, rounds, log):
     commit."""
     suite, name = key
     commits = [sha for sha, cases in binaries.items() if key in cases]  # in range order
-
-    def launch(sha, label):  # the CPU time in ns, None when the launch failed (see output.log)
-        try:
-            return common.measure(binaries[sha][key], name, cpu, log, f'{sha[:common.SHORT_SHA]}-{label}')
-        except RuntimeError:
-            return None
-
-    launched = [sha for sha in commits if launch(sha, 'warmup') is not None]
-    times = {sha: [] for sha in launched}
-    for index in range(rounds):
-        for sha in launched if index % 2 == 0 else launched[::-1]:  # alternate the direction: no commit always precedes its neighbour
-            times[sha].append(launch(sha, f'round-{index + 1}'))
-    measured = [sha for sha in launched if None not in times[sha]]
+    times, _ = common.measure_in_rounds({sha: binaries[sha][key] for sha in commits}, name, cpu, rounds, log)
+    measured = list(times)  # the commits without a failed launch
     reference = measured[0] if measured else None  # the charts draw their band and speedup axis around it
 
     per_commit, previous = {}, None
