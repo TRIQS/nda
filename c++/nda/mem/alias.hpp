@@ -13,15 +13,20 @@
 #include "./handle.hpp"
 #include "../concepts.hpp"
 #include "../declarations.hpp"
+#include "../map.hpp"
 #include "../traits.hpp"
 
 #include <functional>
+#include <tuple>
 #include <type_traits>
 
 namespace nda::mem::detail {
 
   /// Aliasing between the buffers of an element-wise assignment.
   enum class aliasing { disjoint = 0, in_place = 1 << 0, may_overlap = in_place | (1 << 1) };
+
+  /// Return the more restrictive of two aliasing results.
+  [[nodiscard]] constexpr aliasing operator|(aliasing lhs, aliasing rhs) noexcept { return aliasing(int(lhs) | int(rhs)); }
 
   // Address range [begin, end) of a nonempty array or view.
   struct address_range {
@@ -77,6 +82,41 @@ namespace nda::mem::detail {
       if (have_same_mapping(a, b)) return aliasing::in_place;
     }
     return get_address_range(a).overlaps(get_address_range(b)) ? aliasing::may_overlap : aliasing::disjoint;
+  }
+
+  template <char OP, Array A>
+  void visit_operands(expr_unary<OP, A> const &e, auto const &f) {
+    f(e.a);
+  }
+
+  template <char OP, ArrayOrScalar L, ArrayOrScalar R>
+  void visit_operands(expr<OP, L, R> const &e, auto const &f) {
+    f(e.l, e.r);
+  }
+
+  template <typename F, Array... As>
+  void visit_operands(expr_call<F, As...> const &e, auto const &f) {
+    std::apply(f, e.a);
+  }
+
+  template <MemoryArray D, typename T>
+  aliasing aliasing_of(D const &dst, T const &src) {
+    if constexpr (Scalar<T>) {
+      return aliasing::disjoint;
+    } else if constexpr (MemoryArray<T>) {
+      return buffer_aliasing(dst, src);
+    } else if constexpr (is_expression<T>) {
+      auto result = aliasing::disjoint;
+      auto check  = [&](auto const &operand) {
+        result = result | aliasing_of(dst, operand);
+        return result != aliasing::may_overlap;
+      };
+      // Stop at the first possible overlap.
+      visit_operands(src, [&](auto const &...args) { return (check(args) and ...); });
+      return result;
+    } else {
+      return aliasing::may_overlap;
+    }
   }
 
 } // namespace nda::mem::detail

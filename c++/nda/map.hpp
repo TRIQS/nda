@@ -225,7 +225,8 @@ namespace nda {
   /**
    * @brief Create a lazy function call expression on arrays/views.
    *
-   * @details The callable should take the array/view elements as arguments.
+   * @details The callable should take the array/view elements as arguments. When assigning the result,
+   * the callable must read the destination only through these arguments.
    *
    * @tparam F Callable type.
    * @param f Callable object.

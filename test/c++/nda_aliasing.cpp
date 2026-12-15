@@ -7,10 +7,12 @@
 
 #include <nda/mem/alias.hpp>
 
+#include <algorithm>
 #include <span>
 
 using nda::range;
 using nda::mem::detail::aliasing;
+using nda::mem::detail::aliasing_of;
 using nda::mem::detail::buffer_aliasing;
 
 TEST(NDA, BufferAliasingOwners) {
@@ -70,4 +72,43 @@ TEST(NDA, BufferAliasingIndexMapping) {
 
   nda::array_view<int, 2> row({{1, 2}, {4, 1}}, a.data());
   EXPECT_EQ(buffer_aliasing(row, a(range(0, 1), range::all)), aliasing::may_overlap);
+}
+
+TEST(NDA, AliasingCombination) {
+  constexpr aliasing levels[] = {aliasing::disjoint, aliasing::in_place, aliasing::may_overlap};
+  for (auto lhs : levels)
+    for (auto rhs : levels) EXPECT_EQ(lhs | rhs, std::max(lhs, rhs));
+}
+
+TEST(NDA, AliasingExpressionOperands) {
+  nda::array<int, 1> a(5), b(2);
+  auto dst = a(range(1, 3)), adjacent = a(range(3, 5)), shifted = a(range(0, 2));
+
+  EXPECT_EQ(aliasing_of(dst, -adjacent), aliasing::disjoint);
+  EXPECT_EQ(aliasing_of(dst, -dst), aliasing::in_place);
+  EXPECT_EQ(aliasing_of(dst, -shifted), aliasing::may_overlap);
+
+  EXPECT_EQ(aliasing_of(dst, adjacent + b), aliasing::disjoint);
+  EXPECT_EQ(aliasing_of(dst, dst + 1), aliasing::in_place);
+  EXPECT_EQ(aliasing_of(dst, 2 * b - dst), aliasing::in_place);
+  EXPECT_EQ(aliasing_of(dst, b + shifted), aliasing::may_overlap);
+  EXPECT_EQ(aliasing_of(dst, shifted + b), aliasing::may_overlap);
+  EXPECT_EQ(aliasing_of(dst, adjacent + shifted), aliasing::may_overlap);
+  EXPECT_EQ(aliasing_of(dst, dst + shifted), aliasing::may_overlap);
+  EXPECT_EQ(aliasing_of(dst, b + (-dst)), aliasing::in_place);
+  EXPECT_EQ(aliasing_of(dst, -(b + shifted)), aliasing::may_overlap);
+}
+
+TEST(NDA, AliasingMappedExpressions) {
+  nda::array<int, 1> a{1, 2, 3}, b{1, 0};
+  auto dst = a(range(1, 3)), shifted = a(range(0, 2));
+  auto add_three = nda::map([](int x, int y, int z) { return x + y + z; });
+  EXPECT_EQ(aliasing_of(dst, add_three(b, b, b)), aliasing::disjoint);
+  EXPECT_EQ(aliasing_of(dst, -add_three(b, dst + b, b)), aliasing::in_place);
+  EXPECT_EQ(aliasing_of(dst, add_three(b, dst, shifted)), aliasing::may_overlap);
+
+  auto scale = nda::map([factor = 2](int x) { return factor * x; });
+  EXPECT_EQ(aliasing_of(dst, scale(b)), aliasing::disjoint);
+  EXPECT_EQ(aliasing_of(dst, scale(dst)), aliasing::in_place);
+  EXPECT_EQ(aliasing_of(dst, scale(shifted)), aliasing::may_overlap);
 }
