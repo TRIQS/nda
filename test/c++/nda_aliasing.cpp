@@ -126,6 +126,14 @@ TEST(NDA, AliasingNestedViews) {
   EXPECT_EQ(detect_aliasing(x(0), y(0)), aliasing::in_place);
 }
 
+TEST(NDA, AliasingNestedStackArray) {
+  nda::array<nda::stack_array<int, 3>, 1> a(3);
+  auto &inner = a(1);
+  EXPECT_EQ(detect_aliasing(a, inner), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(inner(), a()), aliasing::may_overlap);
+  EXPECT_EQ(detect_aliasing(a(range(0, 1)), inner), aliasing::disjoint);
+}
+
 TEST(NDA, CustomAllocationId) {
   // A user-defined handle can have an unrelated alloc_id() method.
   struct handle : nda::mem::handle_borrowed<int> {

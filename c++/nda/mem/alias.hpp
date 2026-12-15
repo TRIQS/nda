@@ -81,9 +81,13 @@ namespace nda::mem::detail {
       return aliasing::disjoint;
     }
 
-    auto const id_a = get_alloc_id(a);
-    auto const id_b = get_alloc_id(b);
-    if (id_a and id_b and id_a != id_b) return aliasing::disjoint;
+    // A non-scalar element can contain an inline buffer with its own allocation ID.
+    if constexpr (Scalar<get_value_t<A>> and Scalar<get_value_t<B>>) {
+      auto const id_a = get_alloc_id(a);
+      auto const id_b = get_alloc_id(b);
+      if (id_a and id_b and id_a != id_b) return aliasing::disjoint;
+    }
+
     if (a.size() == 0 or b.size() == 0) return aliasing::disjoint;
     if constexpr (have_same_rank_v<A, B> and have_same_value_type_v<A, B>) {
       if (have_same_mapping(a, b)) return aliasing::in_place;
