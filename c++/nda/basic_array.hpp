@@ -24,6 +24,7 @@
 #include "./macros.hpp"
 #include "./matrix_functions.hpp"
 #include "./mem/address_space.hpp"
+#include "./mem/alias.hpp"
 #include "./mem/fill.hpp"
 #include "./mem/memcpy.hpp"
 #include "./mem/policies.hpp"
@@ -38,6 +39,7 @@
 #include <exception>
 #include <initializer_list>
 #include <iostream>
+#include <memory>
 #include <ranges>
 #include <type_traits>
 #include <utility>

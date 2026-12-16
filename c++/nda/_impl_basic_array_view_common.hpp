@@ -542,21 +542,34 @@ void fill_with_scalar(Scalar const &scalar) {
   }
 }
 
-// Implementation of the assignment from a scalar value.
-template <typename Scalar>
-void assign_from_scalar(Scalar const &scalar) noexcept {
-  static_assert(!is_const, "Error in assign_from_ndarray: Cannot assign to a const view");
+template <typename RHS>
+void assign_from_scalar(RHS const &rhs) noexcept {
+  static_assert(!is_const, "Error in assign_from_scalar: Cannot assign to a const view");
+
   if constexpr (Algebra != 'M') {
-    // element-wise assignment for non-matrix algebras
-    fill_with_scalar(scalar);
-  } else {
-    // a scalar has to be interpreted as a unit matrix for matrix algebras (the scalar in the shortest diagonal)
-    // FIXME : A priori faster to put 0 everywhere and then change the diag to avoid the if.
-    // FIXME : Benchmark and confirm.
-    if constexpr (is_scalar_or_convertible_v<Scalar>)
-      fill_with_scalar(0);
+    if constexpr (is_scalar_v<value_type>)
+      fill_with_scalar(value_type(rhs));
     else
-      fill_with_scalar(Scalar{0 * scalar}); // FIXME : improve this
-    diagonal(*this).fill_with_scalar(scalar);
+      fill_with_scalar(rhs);
+  } else {
+    if constexpr (MemoryArray<value_type>) {
+      if constexpr (mem::detail::is_owning_array_v<value_type>) {
+        array_const_view<value_type, 1> element{{1}, std::addressof(rhs)};
+        if (mem::detect_aliasing(*this, element) == mem::aliasing::disjoint) return fill_matrix(rhs);
+      }
+    }
+    // Preserve the value before zeroing the matrix (e.g. M = M(0, 1)).
+    fill_matrix(value_type(rhs));
   }
+}
+
+void fill_matrix(value_type const &scalar) requires(Algebra == 'M') {
+  // a scalar has to be interpreted as a unit matrix for matrix algebras (the scalar in the shortest diagonal)
+  // FIXME : A priori faster to put 0 everywhere and then change the diag to avoid the if.
+  // FIXME : Benchmark and confirm.
+  if constexpr (is_scalar_or_convertible_v<value_type>)
+    fill_with_scalar(0);
+  else
+    fill_with_scalar(value_type{0 * scalar}); // FIXME : improve this
+  diagonal(*this).fill_with_scalar(scalar);
 }
