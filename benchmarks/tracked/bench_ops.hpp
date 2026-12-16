@@ -8,7 +8,6 @@
 #include "./bench_inputs.hpp"
 #include <benchmark/benchmark.h>
 #include <cstddef>
-#include <cstdint>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -46,16 +45,15 @@ namespace nda::bench {
   //   register_case(name) checks the operation's supported types, ranks, and algebra, then registers
   //   a Google Benchmark case named <type>/<input ids>/<name> for the dimensions N = 16, 64, 256, 1024.
   //
-  //   For each N, the constructor receives benchmark::State and reads N from state.range(0).
+  //   For each N, run_case receives benchmark::State and reads N from state.range(0).
   //   Each Input::create_input<ValueType>(N) creates and initializes its owned data, stored in
   //   input_data as a tuple of Input::input_type<ValueType>. array_input<2> creates an N x N array
   //   with random values in [1, 2) by default; scalar_input<> creates one random scalar and ignores N.
   //   A slice descriptor creates its underlying input's full allocation at this stage.
   //
   //   Input::get_benchmark_argument(data) exposes the argument passed to Operation::op: a reference
-  //   for a full array/scalar, or a view for a slice. make_benchmark_arguments() calls it for each tuple
-  //   element and collects the results in benchmark_arguments. The owning input_data must outlive
-  //   these references and views.
+  //   for a full array/scalar, or a view for a slice. run_case calls it for each tuple element and
+  //   passes the results to run. The owning input_data outlives these references and views.
   //   Both input creation and argument extraction happen once, before the timed iteration loop.
   //
   // Execution (run selects a path at compile time):
@@ -81,78 +79,58 @@ namespace nda::bench {
     template <typename Input>
     using argument_type = decltype(Input::get_benchmark_argument(std::declval<typename Input::template input_type<ValueType> &>()));
 
-    // input_data_type owns the data; benchmark_arguments_type holds references or slice views passed to the computation.
-    using input_data_type = std::tuple<typename Inputs::template input_type<ValueType>...>;
-    using benchmark_arguments_type = std::tuple<argument_type<Inputs>...>;
-
-    benchmark::State &state; //NOLINT
-    input_data_type input_data;
-    // The run_* functions time a local copy of this tuple: read through *this, the arguments made GCC emit a slower
-    // loop for some operations (f64/M2,S/add/16 took 143 ns instead of 84 ns).
-    benchmark_arguments_type benchmark_arguments;
-
-    explicit benchmark_runner(benchmark::State &benchmark_state)
-       : state(benchmark_state), input_data(make_input_data(state.range(0))), benchmark_arguments(make_benchmark_arguments()) {}
-
-    static input_data_type make_input_data(std::int64_t N) {
+    // input_data owns the data; the arguments passed to the computation are references to it, or views of it for a slice.
+    static void run_case(benchmark::State &state) {
       nda::rng::global_generator().seed(42);
-      return input_data_type{Inputs::template create_input<ValueType>(N)...};
+      std::tuple<typename Inputs::template input_type<ValueType>...> input_data{Inputs::template create_input<ValueType>(state.range(0))...};
+      std::apply([&state](auto &...data) { run(state, Inputs::get_benchmark_argument(data)...); }, input_data);
     }
 
-    benchmark_arguments_type make_benchmark_arguments() {
-      return [&]<std::size_t... I>(std::index_sequence<I...>) {
-        return benchmark_arguments_type{Inputs::get_benchmark_argument(std::get<I>(input_data))...};
-      }(std::index_sequence_for<Inputs...>{});
-    }
-
-    void run() {
+    static void run(benchmark::State &state, auto const &...args) {
       if constexpr (requires { Operation::target; }) { // Tensor operations
-        run_in_place();
+        run_in_place(state, args...);
       } else {
-        using ReturnType = decltype(std::apply([](auto const &...args) -> decltype(auto) { return Operation::op(args...); }, benchmark_arguments));
+        using ReturnType = decltype(Operation::op(args...));
         using ResultType = std::remove_cvref_t<ReturnType>;
 
         static constexpr bool reuse_output = nda::Array<ResultType> and (std::is_reference_v<ReturnType> or not nda::is_regular_v<ResultType>);
 
         if constexpr (reuse_output) {
-          run_with_reused_output<ResultType>();
+          run_with_reused_output<ResultType>(state, args...);
         } else {
-          run_with_returned_output<ResultType>();
+          run_with_returned_output<ResultType>(state, args...);
         }
       }
     }
 
-    void run_in_place() {
+    static void run_in_place(benchmark::State &state, auto const &...args) {
       // Copy the target once; repeated calls update the same output.
-      using TargetType = std::remove_cvref_t<std::tuple_element_t<Operation::target, benchmark_arguments_type>>;
-      auto benchmark_arguments_copy = benchmark_arguments;
-      nda::get_regular_t<TargetType> output(std::get<Operation::target>(benchmark_arguments_copy));
+      auto const &target = std::get<Operation::target>(std::tie(args...));
+      nda::get_regular_t<std::remove_cvref_t<decltype(target)>> output(target);
       for (auto s : state) {
-        std::apply([&output](auto const &...args) { Operation::op(output, args...); }, benchmark_arguments_copy);
+        Operation::op(output, args...);
         benchmark::DoNotOptimize(output);
       }
     }
 
     template <typename ResultType>
-    void run_with_reused_output() {
-      auto benchmark_arguments_copy = benchmark_arguments;
+    static void run_with_reused_output(benchmark::State &state, auto const &...args) {
       // The expression knows its shape. An eager subexpression, such as the matrix A * B in A * B + C, is evaluated for it.
-      auto shape = std::apply([](auto const &...args) { return Operation::op(args...).shape(); }, benchmark_arguments_copy);
+      auto shape = Operation::op(args...).shape();
       nda::get_regular_t<ResultType> output(shape);
       output() = nda::get_value_t<ResultType>{}; // fault the pages in before the clock starts
       for (auto s : state) {
-        output() = std::apply([](auto const &...args) -> decltype(auto) { return Operation::op(args...); }, benchmark_arguments_copy);
+        output() = Operation::op(args...);
         benchmark::DoNotOptimize(output);
       }
     }
 
     template <typename ResultType>
-    void run_with_returned_output() {
+    static void run_with_returned_output(benchmark::State &state, auto const &...args) {
       // ResultType also covers scalar reductions and eager array results.
-      auto benchmark_arguments_copy = benchmark_arguments;
       ResultType output{};
       for (auto s : state) {
-        output = std::apply([](auto const &...args) -> decltype(auto) { return Operation::op(args...); }, benchmark_arguments_copy);
+        output = Operation::op(args...);
         benchmark::DoNotOptimize(output);
       }
     }
@@ -182,11 +160,7 @@ namespace nda::bench {
         ((shapes += (shapes.empty() ? "" : ",") + Inputs::id()), ...);
         auto name = std::string(type_tag<ValueType>()) + "/" + shapes + "/" + op_name;
         claim_case_name(name);
-        benchmark::RegisterBenchmark(name,
-                                     [](benchmark::State &state) {
-                                       benchmark_runner runner{state};
-                                       runner.run();
-                                     })
+        benchmark::RegisterBenchmark(name, &benchmark_runner::run_case)
            ->RangeMultiplier(4)
            ->Range(16, 1024) // the dimension N along every axis: 16, 64, 256, 1024
            ->Unit(benchmark::kMicrosecond);
