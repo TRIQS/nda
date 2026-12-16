@@ -22,7 +22,7 @@ namespace nda::bench {
     static constexpr std::size_t count = (std::size_t{0} + ... + std::size_t{std::same_as<T, Ts>});
 
     static constexpr bool supported = (nda::is_any_of<Ts, float, double, std::complex<float>, std::complex<double>> and ...);
-    static constexpr bool unique = ((count<Ts> == 1) and ...);
+    static constexpr bool unique    = ((count<Ts> == 1) and ...);
 
     static_assert(sizeof...(Ts) > 0, "Select at least one benchmark value type");
     static_assert(supported, "Supported benchmark types: float, double, std::complex<float>, std::complex<double>");
@@ -82,9 +82,9 @@ namespace nda::bench {
   // The default [1, 2) keeps inputs away from zero for division, log, and sqrt.
   template <std::int32_t Rank, char Algebra = 'A', typename Layout = nda::C_layout, auto Lower = 1.0, auto Upper = 2.0>
   struct array_input {
-    static constexpr bool is_matrix     = Algebra == 'M' and Rank == 2;
-    static constexpr bool is_array      = Algebra == 'A';
-    static constexpr bool is_vector     = Algebra == 'V' and Rank == 1;
+    static constexpr bool is_matrix = Algebra == 'M' and Rank == 2;
+    static constexpr bool is_array  = Algebra == 'A';
+    static constexpr bool is_vector = Algebra == 'V' and Rank == 1;
 
     static_assert(Rank == 1 or Rank == 2, "Input rank must be 1 or 2: the dimension N goes up to 1024 along every axis");
     static_assert(is_array or is_matrix or is_vector, "Input must be an array ('A'), a rank-2 matrix ('M'), or a rank-1 vector ('V')");
@@ -96,14 +96,12 @@ namespace nda::bench {
     template <typename ValueType>
     using input_type = nda::basic_array<ValueType, Rank, Layout, Algebra, nda::heap<>>;
 
-    static std::string id() {
-      return std::string(name) + std::to_string(Rank) + "_" + std::string(layout_tag<Layout>());
-    }
+    static std::string id() { return std::string(name) + std::to_string(Rank) + "_" + std::string(layout_tag<Layout>()); }
 
     template <typename ValueType>
     static auto create_input(std::int64_t N) {
       using ArrayType = input_type<ValueType>;
-      auto shape = nda::stdutil::make_initialized_array<Rank>(N);
+      auto shape      = nda::stdutil::make_initialized_array<Rank>(N);
       if constexpr (nda::is_complex_v<ValueType>) {
         return ArrayType::rand(shape, real_interval<ValueType, Lower, Upper>(), imag_interval<ValueType, Lower, Upper>());
       } else {
@@ -117,16 +115,12 @@ namespace nda::bench {
     }
   };
 
-
-
   template <auto Lower = 1.0, auto Upper = 2.0>
   struct scalar_input {
     template <typename ValueType>
     using input_type = ValueType;
 
-    static std::string id() {
-      return "S";
-    }
+    static std::string id() { return "S"; }
 
     template <typename ValueType>
     static ValueType create_input(std::int64_t) {
@@ -157,9 +151,7 @@ namespace nda::bench {
       return Input::template create_input<ValueType>(N);
     }
 
-    static std::string id() {
-      return Input::id() + ".slice(axis=0,start=0,step=" + std::to_string(Step) + ")";
-    }
+    static std::string id() { return Input::id() + ".slice(axis=0,start=0,step=" + std::to_string(Step) + ")"; }
 
     template <typename InputDataType>
     static auto get_benchmark_argument(InputDataType &input_data) {
