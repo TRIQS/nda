@@ -21,6 +21,7 @@ TEST(NDA, RebindView) {
   B_v.rebind(A_v);
   EXPECT_EQ(A_v, B_v);
   EXPECT_EQ(A_v.data(), B_v.data());
+  EXPECT_EQ(B_v.storage().alloc_id(), A.data());
 }
 
 TEST(NDA, RebindConstView) {
@@ -32,6 +33,7 @@ TEST(NDA, RebindConstView) {
   EXPECT_EQ_ARRAY(A_v, A);
   A_v.rebind(B());
   EXPECT_EQ_ARRAY(A_v, B);
+  EXPECT_EQ(A_v.storage().alloc_id(), B.data());
 
   // rebinding a non-const view to a const view does not compile
   // auto A_v2 = A();
@@ -46,6 +48,8 @@ TEST(NDA, SwapAndDeepSwapViews) {
 
   // swap
   swap(A_v, B_v);
+  EXPECT_EQ(A_v.storage().alloc_id(), B.data());
+  EXPECT_EQ(B_v.storage().alloc_id(), A.data());
   EXPECT_EQ(A_v.data(), B.data());
   EXPECT_EQ(A_v, B);
   EXPECT_EQ(B_v.data(), A.data());
@@ -60,6 +64,19 @@ TEST(NDA, SwapAndDeepSwapViews) {
   deep_swap(A_v(nda::range(2)), B_v(nda::range(1, 3)));
   EXPECT_EQ(A, (nda::array<int, 1>{5, 1, 2, 8}));
   EXPECT_EQ(B, (nda::array<int, 1>{6, 7, 3, 4}));
+}
+
+TEST(NDA, ViewAllocationId) {
+  nda::array<int, 1> a{1, 2, 3, 4};
+  auto v = a(nda::range(1, 4));
+  nda::array_view<int, 1> raw({3}, v.data());
+
+  EXPECT_EQ(v.storage().alloc_id(), a.data());
+  EXPECT_EQ(v(nda::range(1, 3)).storage().alloc_id(), a.data());
+  EXPECT_EQ(raw.storage().alloc_id(), nullptr);
+
+  v.rebind(raw);
+  EXPECT_EQ(v.storage().alloc_id(), nullptr);
 }
 
 TEST(NDA, ViewFromRawPointer) {

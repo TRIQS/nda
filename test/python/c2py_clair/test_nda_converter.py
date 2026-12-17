@@ -117,6 +117,11 @@ class TestArgMutableView(unittest.TestCase):
         nc.fill_view_1d(v, 3.0)
         np.testing.assert_array_almost_equal(v, np.full(5, 3.0))
 
+    def test_negative_stride(self):
+        a = np.arange(6.0)
+        self.assertEqual(nc.view_stride(a[::-1]), -1)
+        self.assertEqual(nc.view_stride(a[::-2]), -2)
+
     def test_fills_2d(self):
         m = np.zeros((3, 4))
         nc.fill_view_2d(m, 7.0)

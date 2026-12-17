@@ -26,6 +26,8 @@ double get_01(nda::array<double, 2> a) { return a(0, 1); }
 
 void fill_view_1d(nda::array_view<double, 1> v, double val) { v = val; }
 
+long view_stride(nda::array_view<double, 1> v) { return v.indexmap().strides()[0]; }
+
 void fill_view_2d(nda::array_view<double, 2> m, double val) { m = val; }
 
 // -- arg: array_const_view<T, R> --------------------------------------

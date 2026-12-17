@@ -48,6 +48,8 @@ long size_arr(nda::array<long, 2> const &a) {
 long size_arr_v(nda::array_view<long, 1> a) { return a.size(); }
 long size_arr_v(nda::array_view<long, 2> a) { return a.size(); }
 
+long view_stride(nda::array_view<double, 1> v) { return v.indexmap().strides()[0]; }
+
 long size_arr_cv(nda::array_const_view<long, 1> a) { return a.size(); }
 long size_arr_cv(nda::array_const_view<long, 2> a) { return a.size(); }
 

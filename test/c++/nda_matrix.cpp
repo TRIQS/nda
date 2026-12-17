@@ -10,6 +10,7 @@
 
 #include <array>
 #include <complex>
+#include <functional>
 #include <utility>
 
 TEST(NDA, ConstructLongMatrices) {
@@ -141,6 +142,30 @@ TEST(NDA, MatrixSliceDagger) {
   EXPECT_EQ(M_slice_dag.shape(), (std::array<long, 2>{slice_size, slice_size}));
 
   EXPECT_ARRAY_NEAR(M_slice_dag, exp_slice, 1.e-14);
+}
+
+TEST(NDA, AssignMatrixElementAsScalar) {
+  nda::matrix<int> m{{1, 2}, {3, 4}};
+  m = m(0, 1);
+  EXPECT_EQ(m, (nda::matrix<int>{{2, 0}, {0, 2}}));
+
+  m(1, 1) = 5;
+  m()     = std::ref(m(1, 1));
+  EXPECT_EQ(m, (nda::matrix<int>{{5, 0}, {0, 5}}));
+}
+
+TEST(NDA, AssignNestedMatrixElement) {
+  using row = nda::array<int, 1>;
+  nda::matrix<row> m(2, 2);
+  m(0, 1) = row{3, 4};
+  m       = m(0, 1);
+  EXPECT_EQ(m(1, 1), (row{3, 4}));
+  EXPECT_EQ(m(0, 1), (row{0, 0}));
+
+  row x{5, 6};
+  m() = x;
+  EXPECT_EQ(m(0, 0), x);
+  EXPECT_EQ(m(1, 0), (row{0, 0}));
 }
 
 TEST(NDA, IdentityMatrix) {

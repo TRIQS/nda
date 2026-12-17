@@ -56,6 +56,8 @@ module.add_function ("long size_arr_v (nda::array_view<long, 1> a)", doc = r""""
 
 module.add_function ("long size_arr_v (nda::array_view<long, 2> a)", doc = r"""""")
 
+module.add_function ("long view_stride (nda::array_view<double, 1> v)", doc = r"""""")
+
 module.add_function ("long size_arr_cv (nda::array_view<long, 1> a)", doc = r"""""")
 
 module.add_function ("long size_arr_cv (nda::array_view<long, 2> a)", doc = r"""""")
